@@ -1061,21 +1061,44 @@ Object.assign(app, {
             </div>
 
             <div style="border-top:1px solid var(--slate-200);padding-top:16px;">
-              <h4 style="margin-bottom:6px;">📅 Takvim Üzerinden Günleri Açık / Kapalı (Bloklu) Konuma Getirme (Kasım 2026)</h4>
-              <p style="font-size:0.82rem;color:var(--slate-500);margin-bottom:10px;">Kapalı yapmak veya tekrar açmak istediğiniz günlerin üzerine tıklayın.</p>
-              <div class="calendar-grid">
-                ${Array.from({ length: 30 }, (_, i) => {
+              ${(() => {
+                const MONTHS_TR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+                const MONTHS_SHORT_TR = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+                const now = new Date();
+                const wizDate = this.wizardCalendarViewDate || new Date(now.getFullYear(), now.getMonth(), 1);
+                const wYear = wizDate.getFullYear();
+                const wMonth = wizDate.getMonth();
+                const wDaysTotal = new Date(wYear, wMonth + 1, 0).getDate();
+                let wStartDow = new Date(wYear, wMonth, 1).getDay();
+                wStartDow = wStartDow === 0 ? 7 : wStartDow;
+                const emptyCells = Array.from({ length: wStartDow - 1 }, () => '<div class="cal-day empty" aria-hidden="true"></div>').join('');
+                const dayCells = Array.from({ length: wDaysTotal }, (_, i) => {
                   const day = i + 1;
-                  const dStr = `2026-11-${String(day).padStart(2, '0')}`;
+                  const dStr = `${wYear}-${String(wMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
                   const isBlocked = (w.blockedDates || []).includes(dStr);
                   return `
                     <div class="cal-day ${isBlocked ? 'blocked' : ''}" onclick="app.toggleWizardBlockedDate('${dStr}')">
-                      <div>${day} Kas</div>
+                      <div>${day} ${MONTHS_SHORT_TR[wMonth]}</div>
                       <div style="font-size:0.65rem;">${isBlocked ? '🔒 Kapalı' : '🟢 Açık'}</div>
                     </div>
                   `;
-                }).join('')}
-              </div>
+                }).join('');
+                return `
+                  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
+                    <h4 style="margin:0;">📅 Takvim Üzerinden Günleri Açık / Kapalı (Bloklu) Konuma Getirme</h4>
+                    <div class="availability-cal-nav">
+                      <button type="button" class="cal-nav-btn" onclick="app.changeWizardCalendarMonth(-1, event)" title="Önceki Ay">‹</button>
+                      <span class="availability-cal-month-label">${MONTHS_TR[wMonth]} ${wYear}</span>
+                      <button type="button" class="cal-nav-btn" onclick="app.changeWizardCalendarMonth(1, event)" title="Sonraki Ay">›</button>
+                    </div>
+                  </div>
+                  <p style="font-size:0.82rem;color:var(--slate-500);margin-bottom:10px;">Kapalı yapmak veya tekrar açmak istediğiniz günlerin üzerine tıklayın.</p>
+                  <div class="calendar-weekdays-row">
+                    ${['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].map(dn => `<div class="cal-day-header">${dn}</div>`).join('')}
+                  </div>
+                  <div class="calendar-grid">${emptyCells}${dayCells}</div>
+                `;
+              })()}
             </div>
           ` : ''}
 
@@ -1249,6 +1272,14 @@ Object.assign(app, {
 
   removeWizardSeason(index) {
     this.state.wizardData.seasonalMultipliers.splice(index, 1);
+    this.renderAll();
+  },
+
+  changeWizardCalendarMonth(delta, event) {
+    if (event) event.stopPropagation();
+    const now = new Date();
+    const cur = this.wizardCalendarViewDate || new Date(now.getFullYear(), now.getMonth(), 1);
+    this.wizardCalendarViewDate = new Date(cur.getFullYear(), cur.getMonth() + delta, 1);
     this.renderAll();
   },
 

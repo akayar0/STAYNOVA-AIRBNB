@@ -32,14 +32,20 @@ var app = window.app = window.app || {
       sortBy: 'featured',
       showMap: false
     },
-    bookingDraft: {
-      checkIn: '2026-11-16',
-      checkOut: '2026-11-19',
-      adults: 2,
-      children: 0,
-      guestNote: '',
-      calcResult: null
-    },
+    bookingDraft: (() => {
+      const now = new Date();
+      const d1 = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      const d2 = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 4);
+      const fmt = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      return {
+        checkIn: fmt(d1),
+        checkOut: fmt(d2),
+        adults: 2,
+        children: 0,
+        guestNote: '',
+        calcResult: null
+      };
+    })(),
     wizardStep: 1,
     wizardData: null,
     authPortal: {

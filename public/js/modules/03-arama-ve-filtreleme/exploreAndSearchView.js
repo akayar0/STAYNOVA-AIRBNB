@@ -343,6 +343,11 @@ Object.assign(app, {
   // =========================================================================
   // MODERN TAKVİM & TARİH SEÇİCİ METOTLARI (Airbnb Tarzı Range Datepicker)
   // =========================================================================
+  getCurrentMonthStartDate() {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  },
+
   openDatePickerPopover(field = 'checkIn', event) {
     if (event) event.stopPropagation();
     this.datePickerActiveField = field;
@@ -353,7 +358,7 @@ Object.assign(app, {
       const parts = f.checkIn.split('-');
       this.datePickerViewingDate = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, 1);
     } else {
-      this.datePickerViewingDate = new Date(2026, 10, 1); // 2026 Kasım ayı
+      this.datePickerViewingDate = this.getCurrentMonthStartDate();
     }
 
     this.syncPopoversDom();
@@ -368,10 +373,8 @@ Object.assign(app, {
 
   changeCalendarMonth(delta, event) {
     if (event) event.stopPropagation();
-    if (!this.datePickerViewingDate) {
-      this.datePickerViewingDate = new Date(2026, 10, 1);
-    }
-    this.datePickerViewingDate.setMonth(this.datePickerViewingDate.getMonth() + delta);
+    const cur = this.datePickerViewingDate || this.getCurrentMonthStartDate();
+    this.datePickerViewingDate = new Date(cur.getFullYear(), cur.getMonth() + delta, 1);
     this.syncCalendarDom();
   },
 
@@ -436,9 +439,15 @@ Object.assign(app, {
 
   setWeekendDatesShortcut(event) {
     if (event) event.stopPropagation();
-    // 2026 Kasım ayı içindeki hafta sonunu seç
-    this.state.filters.checkIn = '2026-11-13';
-    this.state.filters.checkOut = '2026-11-15';
+    // Bugünden itibaren yaklaşan ilk Cuma -> Pazar hafta sonunu otomatik hesapla
+    const now = new Date();
+    const daysUntilFriday = (5 - now.getDay() + 7) % 7;
+    const friday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysUntilFriday);
+    const sunday = new Date(friday.getFullYear(), friday.getMonth(), friday.getDate() + 2);
+    const fmt = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    this.state.filters.checkIn = fmt(friday);
+    this.state.filters.checkOut = fmt(sunday);
+    this.datePickerViewingDate = new Date(friday.getFullYear(), friday.getMonth(), 1);
     this.syncCalendarDom();
     setTimeout(() => {
       this.openSearchPopover = null;
@@ -497,7 +506,7 @@ Object.assign(app, {
 
   renderDatePickerHtml() {
     const f = this.state.filters;
-    const viewDate = this.datePickerViewingDate || new Date(2026, 10, 1);
+    const viewDate = this.datePickerViewingDate || this.getCurrentMonthStartDate();
     const year = viewDate.getFullYear();
     const month = viewDate.getMonth(); // 0-11
     const MONTHS_TR = [

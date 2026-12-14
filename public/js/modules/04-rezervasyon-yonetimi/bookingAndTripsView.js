@@ -8,13 +8,34 @@ Object.assign(app, {
     return `${y}-${m}-${d}`;
   },
 
+  getCurrentMonthStart() {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  },
+
+  parseDateToMonthStart(dateStr) {
+    if (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+      const parts = dateStr.split('-').map(Number);
+      return new Date(parts[0], parts[1] - 1, 1);
+    }
+    return this.getCurrentMonthStart();
+  },
+
+  changeAvailabilityCalendarMonth(delta, event) {
+    if (event) event.stopPropagation();
+    const d = this.state.bookingDraft || {};
+    const cur = this.availabilityCalViewDate || (d.checkIn ? this.parseDateToMonthStart(d.checkIn) : this.getCurrentMonthStart());
+    this.availabilityCalViewDate = new Date(cur.getFullYear(), cur.getMonth() + delta, 1);
+    this.renderAll();
+  },
+
   findDefaultAvailableRange(listing) {
     const todayStr = this.getTodayDateStr();
     const booked = (listing && listing.bookedDates) || [];
     const blocked = (listing && listing.blockedDates) || [];
-    const baseDate = todayStr > '2026-11-01' ? new Date(`${todayStr}T00:00:00Z`) : new Date('2026-11-07T00:00:00Z');
+    const baseDate = new Date(`${todayStr}T00:00:00Z`);
 
-    for (let offset = 1; offset <= 45; offset++) {
+    for (let offset = 1; offset <= 90; offset++) {
       const start = new Date(baseDate);
       start.setUTCDate(start.getUTCDate() + offset);
       let ok = true;
@@ -36,7 +57,14 @@ Object.assign(app, {
         };
       }
     }
-    return { checkIn: '2026-11-17', checkOut: '2026-11-20' };
+    const fbStart = new Date(baseDate);
+    fbStart.setUTCDate(fbStart.getUTCDate() + 1);
+    const fbEnd = new Date(fbStart);
+    fbEnd.setUTCDate(fbEnd.getUTCDate() + 3);
+    return {
+      checkIn: fbStart.toISOString().slice(0, 10),
+      checkOut: fbEnd.toISOString().slice(0, 10)
+    };
   },
 
   async openListingDetail(listingId) {
@@ -55,6 +83,9 @@ Object.assign(app, {
       }
       this.state.bookingDraft.adults = Math.min(this.state.selectedListing.maxAdults, 2);
       this.state.bookingDraft.children = 0;
+      this.availabilityPickingCheckout = false;
+      this.availabilityCalViewDate = this.parseDateToMonthStart(this.state.bookingDraft.checkIn);
+      this.detailCalendarViewDate = this.parseDateToMonthStart(this.state.bookingDraft.checkIn);
 
       await this.recalculateBookingDraft();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -113,16 +144,33 @@ Object.assign(app, {
     const policy = POLICY_META[l.cancellationPolicy] || POLICY_META.esnek;
 
     const todayStr = this.getTodayDateStr();
-    const novDays = [];
-    for (let day = 1; day <= 30; day++) {
-      const dateStr = `2026-11-${String(day).padStart(2, '0')}`;
+    const MONTHS_TR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+    const MONTHS_SHORT_TR = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+    const availViewDate = this.availabilityCalViewDate || (d.checkIn ? this.parseDateToMonthStart(d.checkIn) : this.getCurrentMonthStart());
+    const availYear = availViewDate.getFullYear();
+    const availMonth = availViewDate.getMonth();
+    const availMonthTitle = `${MONTHS_TR[availMonth]} ${availYear}`;
+    const availMonthShort = MONTHS_SHORT_TR[availMonth];
+    const totalMonthDays = new Date(availYear, availMonth + 1, 0).getDate();
+    let firstWeekday = new Date(availYear, availMonth, 1).getDay();
+    firstWeekday = firstWeekday === 0 ? 7 : firstWeekday; // 1=Pzt .. 7=Paz
+
+    const calDays = [];
+    for (let e = 1; e < firstWeekday; e++) {
+      calDays.push({ empty: true });
+    }
+    for (let day = 1; day <= totalMonthDays; day++) {
+      const mStr = String(availMonth + 1).padStart(2, '0');
+      const dStr = String(day).padStart(2, '0');
+      const dateStr = `${availYear}-${mStr}-${dStr}`;
       const isPast = dateStr < todayStr;
       const isBooked = !isPast && (l.bookedDates || []).includes(dateStr);
       const isBlocked = !isPast && !isBooked && (l.blockedDates || []).includes(dateStr);
       const isUnavailable = isPast || isBooked || isBlocked;
       const isSelected = !isUnavailable && Boolean(d.checkIn && d.checkOut && dateStr >= d.checkIn && dateStr < d.checkOut);
       const isCheckIn = !isUnavailable && d.checkIn === dateStr;
-      novDays.push({ day, dateStr, isPast, isBooked, isBlocked, isUnavailable, isSelected, isCheckIn });
+      const isCheckOut = !isUnavailable && d.checkOut === dateStr;
+      calDays.push({ empty: false, day, dateStr, isPast, isBooked, isBlocked, isUnavailable, isSelected, isCheckIn, isCheckOut });
     }
 
     return `
@@ -225,11 +273,18 @@ Object.assign(app, {
           <div class="panel-card availability-calendar-panel">
             <div class="availability-cal-header">
               <div>
-                <h3 style="font-size:1.1rem;font-weight:700;margin:0;color:var(--slate-900);display:flex;align-items:center;gap:8px;">
-                  <span style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:10px;background:rgba(255,56,92,0.1);color:var(--brand);font-size:1rem;">📅</span>
-                  Müsaitlik Takvimi (Kasım 2026)
-                </h3>
-                <p style="font-size:0.78rem;color:var(--slate-500);margin:4px 0 0 40px;">Giriş ve çıkış tarihlerinizi takvim üzerinden doğrudan seçebilirsiniz.</p>
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                  <h3 style="font-size:1.1rem;font-weight:700;margin:0;color:var(--slate-900);display:flex;align-items:center;gap:8px;">
+                    <span style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:10px;background:rgba(255,56,92,0.1);color:var(--brand);font-size:1rem;">📅</span>
+                    Müsaitlik Takvimi
+                  </h3>
+                  <div class="availability-cal-nav">
+                    <button type="button" class="cal-nav-btn" onclick="app.changeAvailabilityCalendarMonth(-1, event)" title="Önceki Ay" aria-label="Önceki Ay">‹</button>
+                    <span class="availability-cal-month-label">${availMonthTitle}</span>
+                    <button type="button" class="cal-nav-btn" onclick="app.changeAvailabilityCalendarMonth(1, event)" title="Sonraki Ay" aria-label="Sonraki Ay">›</button>
+                  </div>
+                </div>
+                <p style="font-size:0.78rem;color:var(--slate-500);margin:6px 0 0 40px;">Sağ ve sol ok tuşlarıyla diğer aylara geçebilir, giriş ve çıkış tarihlerinizi takvim üzerinden seçebilirsiniz.</p>
               </div>
               <div class="cal-legend-pills">
                 <span class="cal-legend-item available">
@@ -252,21 +307,28 @@ Object.assign(app, {
                 ${['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].map(dn => `<div class="cal-day-header">${dn}</div>`).join('')}
               </div>
               <div class="calendar-grid">
-                ${novDays.map(item => {
+                ${calDays.map(item => {
+                  if (item.empty) {
+                    return `<div class="cal-day empty" aria-hidden="true"></div>`;
+                  }
                   const stateClass = item.isPast
                     ? 'past disabled'
                     : (item.isBooked || item.isBlocked)
                       ? 'booked'
                       : item.isSelected
                         ? `selected ${item.isCheckIn ? 'is-checkin' : ''}`
-                        : 'available';
+                        : item.isCheckOut
+                          ? 'available is-checkout'
+                          : 'available';
                   const subLabel = item.isPast
                     ? 'Geçmiş'
                     : (item.isBooked || item.isBlocked)
                       ? 'Dolu'
                       : item.isSelected
                         ? (item.isCheckIn ? 'Giriş' : 'Seçili')
-                        : 'Kas';
+                        : item.isCheckOut
+                          ? 'Çıkış'
+                          : availMonthShort;
                   return `
                   <div class="cal-day ${stateClass}"
                        onclick="app.selectCalendarDay('${item.dateStr}', ${item.isUnavailable}, ${item.isPast})"
@@ -503,6 +565,9 @@ Object.assign(app, {
     if (event) event.stopPropagation();
     this.openDetailDatePickerPopover = true;
     this.detailDateActiveField = field;
+    const d = this.state.bookingDraft || {};
+    const targetDateStr = field === 'checkOut' && d.checkOut ? d.checkOut : d.checkIn;
+    this.detailCalendarViewDate = targetDateStr ? this.parseDateToMonthStart(targetDateStr) : this.getCurrentMonthStart();
     this.syncDetailDatePickerDom();
   },
 
@@ -520,7 +585,7 @@ Object.assign(app, {
   changeDetailCalendarMonth(delta, event) {
     if (event) event.stopPropagation();
     const d = this.state.bookingDraft;
-    const cur = this.detailCalendarViewDate || (d.checkIn ? new Date(d.checkIn) : new Date(2026, 10, 1));
+    const cur = this.detailCalendarViewDate || (d.checkIn ? this.parseDateToMonthStart(d.checkIn) : this.getCurrentMonthStart());
     this.detailCalendarViewDate = new Date(cur.getFullYear(), cur.getMonth() + delta, 1);
     this.syncDetailDatePickerDom();
   },
@@ -552,6 +617,9 @@ Object.assign(app, {
       }
     }
 
+    if (d.checkIn) {
+      this.availabilityCalViewDate = this.parseDateToMonthStart(d.checkIn);
+    }
     await this.recalculateBookingDraft();
     this.renderAll();
   },
@@ -601,7 +669,7 @@ Object.assign(app, {
   renderDetailDatePickerHtml() {
     const l = this.state.selectedListing;
     const d = this.state.bookingDraft;
-    const viewDate = this.detailCalendarViewDate || (d.checkIn ? new Date(d.checkIn) : new Date(2026, 10, 1));
+    const viewDate = this.detailCalendarViewDate || (d.checkIn ? this.parseDateToMonthStart(d.checkIn) : this.getCurrentMonthStart());
     const year = viewDate.getFullYear();
     const month = viewDate.getMonth();
     const MONTHS_TR = [
@@ -735,14 +803,17 @@ Object.assign(app, {
       return;
     }
     const d = this.state.bookingDraft;
-    if (!d.checkIn || (d.checkIn && d.checkOut && dateStr <= d.checkIn)) {
+    if (!this.availabilityPickingCheckout || !d.checkIn || dateStr <= d.checkIn) {
       d.checkIn = dateStr;
       const next = new Date(`${dateStr}T00:00:00Z`);
-      next.setUTCDate(next.getUTCDate() + 2);
+      next.setUTCDate(next.getUTCDate() + 1);
       d.checkOut = next.toISOString().slice(0, 10);
+      this.availabilityPickingCheckout = true;
     } else {
       d.checkOut = dateStr;
+      this.availabilityPickingCheckout = false;
     }
+    this.detailCalendarViewDate = this.parseDateToMonthStart(d.checkIn);
     await this.recalculateBookingDraft();
     this.renderAll();
   },
