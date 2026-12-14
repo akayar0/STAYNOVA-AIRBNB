@@ -1,7 +1,6 @@
 # 🏨 OTEL VE AIRBNB REZERVASYON TAKİP SİSTEMİ (StayNova)
 ## 4 Kişilik Ekip — Full-Stack Katmanlı Mimari, 4 Haftalık Sprint Rehberi ve Canlı Yayın Dokümantasyonu
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fakayar0%2FSTAYNOVA-AIRBNB)
 
 ### 🌐 Canlı Yayın (Vercel) ve Demo Hesaplar
 * **Canlı Ana Uygulama (Vercel):** [https://staynovaa.vercel.app](https://staynovaa.vercel.app)
