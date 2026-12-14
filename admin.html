@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StayNova | Gizli Sistem Yönetim ve Denetim Merkezi (Admin)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23ff385c'/%3E%3Cstop offset='100%25' stop-color='%23ff6b81'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M32 13 C34.2 24.8 39.2 29.8 51 32 C39.2 34.2 34.2 39.2 32 51 C29.8 39.2 24.8 34.2 13 32 C24.8 29.8 29.8 24.8 32 13 Z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="alternate icon" type="image/svg+xml" href="public/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Modüler CSS Dosyaları -->
+  <link rel="stylesheet" href="public/css/base/variables-and-reset.css" />
+  <link rel="stylesheet" href="public/css/layout/header-and-navigation.css" />
+  <link rel="stylesheet" href="public/css/components/buttons-forms-modals.css" />
+  <link rel="stylesheet" href="public/css/modules/search-and-cards.css" />
+  <link rel="stylesheet" href="public/css/modules/detail-calendar-payment.css" />
+</head>
+<body>
+  <header class="main-header" style="background:linear-gradient(90deg,#090d16 0%,#1e293b 100%);border-bottom:1px solid rgba(255,255,255,0.1);">
+    <div class="header-inner">
+      <div class="brand-logo" style="color:#fff;">
+        <div class="brand-logo-icon" style="background:linear-gradient(135deg,#e11d48 0%,#9f1239 100%);">🛡️</div>
+        <div>
+          StayNova Yönetim
+          <span class="brand-subtitle" style="color:#94a3b8;">GİZLİ SİSTEM YÖNETİCİSİ & MODERASYON PORTALI</span>
+        </div>
+      </div>
+
+      <div id="adminHeaderUser"></div>
+    </div>
+  </header>
+
+  <main class="app-container" id="adminRoot"></main>
+
+  <footer class="site-footer" id="siteFooter">
+    <div class="site-footer-inner">
+      <div class="site-footer-brand">
+        <span class="site-footer-logo-badge">✦</span>
+        <span><strong>StayNova</strong> · Yönetim ve Denetim Merkezi</span>
+      </div>
+      <div class="site-footer-copy">
+        © 2026 StayNova. Tüm telif hakları saklıdır.
+      </div>
+      <div class="site-footer-links">
+        <span>Gizlilik Politikası</span>
+        <span class="footer-dot">•</span>
+        <span>Kullanım Koşulları</span>
+        <span class="footer-dot">•</span>
+        <span>KVKK & Güvenlik</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>window.IS_ADMIN_PORTAL = true;</script>
+  <script src="public/js/layers/01-config-layer/constants.js"></script>
+  <script src="public/js/layers/02-state-store-layer/stateStore.js"></script>
+  <script src="public/js/layers/03-api-service-layer/apiClientService.js"></script>
+  <script src="public/js/layers/04-controller-layer/routerAndLayoutController.js"></script>
+  <script src="public/js/sampleListingsData.js"></script>
+  <script src="public/js/fallback-engine.js"></script>
+  <script src="public/js/modules/09-admin-yonetimi/adminPortalView.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      adminApp.init();
+    });
+  </script>
+</body>
+</html>
+

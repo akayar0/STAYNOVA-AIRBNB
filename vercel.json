@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/yonetim-paneli", "destination": "/admin.html" },
+    { "source": "/admin", "destination": "/admin.html" }
+  ]
+}

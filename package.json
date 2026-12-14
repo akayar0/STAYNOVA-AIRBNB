@@ -1,0 +1,25 @@
+{
+  "name": "staynova-otel-airbnb-rezervasyon-sistemi",
+  "version": "1.0.0",
+  "description": "Otel ve Airbnb Rezervasyon Takip Sistemi - 9 Ana Modül Full-Stack Web Uygulaması (Node.js + SQLite + JWT + RBAC)",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "hotel",
+    "airbnb",
+    "reservation",
+    "booking",
+    "jwt",
+    "rbac",
+    "sqlite"
+  ],
+  "author": "StayNova",
+  "license": "MIT"
+}
+

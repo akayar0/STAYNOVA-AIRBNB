@@ -1,0 +1,1204 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --brand: #ff385c;
+  --brand-dark: #e01c44;
+  --brand-soft: #fff1f3;
+  --slate-950: #090d16;
+  --slate-900: #0f172a;
+  --slate-800: #1e293b;
+  --slate-700: #334155;
+  --slate-600: #475569;
+  --slate-500: #64748b;
+  --slate-400: #94a3b8;
+  --slate-300: #cbd5e1;
+  --slate-200: #e2e8f0;
+  --slate-100: #f1f5f9;
+  --slate-50: #f8fafc;
+  --emerald-600: #059669;
+  --emerald-100: #d1fae5;
+  --amber-600: #d97706;
+  --amber-100: #fef3c7;
+  --rose-600: #e11d48;
+  --rose-100: #ffe4e6;
+  --indigo-600: #4f46e5;
+  --indigo-100: #e0e7ff;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 20px 40px -12px rgba(15, 23, 42, 0.14);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-y: scroll;
+}
+
+/* ============================================================================
+   SİTEYE ÖZEL MODERN & ŞIK KAYDIRMA ÇUBUĞU (Custom Scrollbar - Açık & Karanlık Mod)
+   ============================================================================ */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-button {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #ff385c 0%, #e11d48 100%);
+  border-radius: 999px;
+  border: 2px solid #f1f5f9;
+  background-clip: padding-box;
+  transition: background 0.25s ease;
+}
+
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background: linear-gradient(180deg, #ff4d6d 0%, #be123c 100%);
+  border-width: 1.5px;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* İç Kaydırma Alanları (Popover, Sohbet, Modal, Tablo) İçin Daha İnce Zarif Scrollbar */
+.loc-popover-list::-webkit-scrollbar,
+.chat-messages-area::-webkit-scrollbar,
+.modal-box::-webkit-scrollbar,
+.data-table-wrapper::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+/* Karanlık Modda Kaydırma Çubuğu Uyumu */
+html[data-theme="dark"] ::-webkit-scrollbar-track {
+  background: #0b1120;
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #ff4d6d 0%, #e11d48 100%);
+  border: 2px solid #0b1120;
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover,
+html[data-theme="dark"] ::-webkit-scrollbar-thumb:active {
+  background: linear-gradient(180deg, #ff758f 0%, #ff385c 100%);
+  border-width: 1.5px;
+}
+
+@supports (-moz-appearance: none) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: #ff385c #f1f5f9;
+  }
+  html[data-theme="dark"] {
+    scrollbar-width: thin;
+    scrollbar-color: #ff4d6d #0b1120;
+  }
+}
+
+body {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  background-color: #f8fafc;
+  background-image:
+    radial-gradient(at 10% 8%, rgba(255, 56, 92, 0.035) 0px, transparent 45%),
+    radial-gradient(at 90% 12%, rgba(99, 102, 241, 0.035) 0px, transparent 45%),
+    radial-gradient(at 50% 90%, rgba(244, 63, 94, 0.025) 0px, transparent 50%),
+    radial-gradient(at 85% 85%, rgba(14, 165, 233, 0.025) 0px, transparent 45%);
+  background-attachment: fixed;
+  color: var(--slate-900);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  min-height: 100vh;
+}
+
+input,
+select,
+textarea,
+button {
+  font-family: var(--font-sans) !important;
+}
+
+/* İnce, Hafif ve Modern Tipografi Dengesi (Kaba kalınlıkları zarif ağırlıklara çeker) */
+h1, h2, h3, h4 {
+  font-family: var(--font-sans);
+  font-weight: 500 !important;
+  letter-spacing: -0.01em;
+}
+
+p, span, div, li, td {
+  font-family: var(--font-sans);
+}
+
+strong, b {
+  font-weight: 500 !important;
+}
+
+label,
+.form-group label,
+.search-field label {
+  font-weight: 400 !important;
+  letter-spacing: 0.02em;
+}
+
+.btn,
+.cat-pill,
+.amenity-chip-check,
+.wizard-step-tab,
+.status-pill,
+.mini-tag,
+.listing-title,
+.loc-option-title {
+  font-weight: 400 !important;
+  letter-spacing: 0.01em;
+}
+
+.cat-pill.active,
+.wizard-step-tab.active,
+.btn-primary,
+.btn-dark,
+.price-block strong {
+  font-weight: 500 !important;
+}
+
+.app-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 86px 24px 32px;
+  min-height: calc(100vh - 80px);
+}
+
+/* ============================================================================
+   GLOBAL YUMUŞAK GEÇİŞ VE MİKRO-ANİMASYON SİSTEMİ (Smooth Hover In/Out & Motion)
+   ============================================================================ */
+
+/* Navbar StayNova Logosu Sabit Kalsın (Hiçbir animasyon/geçiş uygulanmasın) */
+.brand-logo,
+.brand-logo * {
+  transition: none !important;
+  transform: none !important;
+  animation: none !important;
+}
+
+/* İlan Oluşturma Adımlarında Yumuşak Geçiş Olmasın (Adımlar anlık ve gecikmesiz değişir) */
+.wizard-steps,
+.wizard-steps *,
+.wizard-step-tab,
+.wizard-step-tab * {
+  transition: none !important;
+  transform: none !important;
+  animation: none !important;
+}
+
+@keyframes pageSmoothEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes popoverSpringIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes modalBackdropFade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalSpringPop {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes rippleExpand {
+  0% {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0.4;
+  }
+
+  100% {
+    transform: translate(-50%, -50%) scale(3.6);
+    opacity: 0;
+  }
+}
+
+/* Sayfa ve Adım Geçiş Animasyon Sınıfı (Yalnızca #appRoot içeriğine uygulanır, navbar sabit kalır) */
+.view-transition-enter {
+  animation: pageSmoothEnter 0.34s var(--ease-smooth);
+}
+
+@keyframes authHomeHeroEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(26px) scale(0.975);
+    filter: blur(4px);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.003);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+.auth-home-transition-enter {
+  animation: authHomeHeroEnter 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes authRedirectOverlayInOut {
+  0% {
+    opacity: 0;
+  }
+  22% {
+    opacity: 1;
+  }
+  78% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes authRedirectBadgePop {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.9);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(0) scale(1.02);
+  }
+  75% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.96);
+  }
+}
+
+@keyframes authRedirectProgressSweep {
+  0% {
+    width: 0%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+.auth-redirect-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.28);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  pointer-events: none;
+  animation: authRedirectOverlayInOut 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.auth-redirect-card {
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 24px;
+  padding: 24px 34px;
+  box-shadow: 0 24px 54px -10px rgba(15, 23, 42, 0.22), 0 8px 20px rgba(255, 56, 92, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  min-width: 290px;
+  overflow: hidden;
+  position: relative;
+  animation: authRedirectBadgePop 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.auth-redirect-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.65rem;
+  background: linear-gradient(135deg, #ff385c 0%, #e11d48 100%);
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(255, 56, 92, 0.32);
+}
+
+.auth-redirect-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #ff385c 0%, #ff758f 100%);
+  animation: authRedirectProgressSweep 0.56s ease-out forwards;
+}
+
+/* İlan Kartları: Mouse ile Üzerine Gelindiğinde (Hover-In) ve Çıkıldığında (Hover-Out) Çift Yönlü Yumuşak Geçiş */
+.listing-card {
+  transform: translateY(0) scale(1);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform 0.42s var(--ease-smooth),
+    box-shadow 0.42s var(--ease-smooth),
+    border-color 0.35s ease !important;
+  will-change: transform, box-shadow;
+}
+
+.listing-card:hover {
+  transform: translateY(-8px) scale(1.012) !important;
+  box-shadow: 0 22px 44px -10px rgba(15, 23, 42, 0.16) !important;
+  border-color: var(--slate-300) !important;
+}
+
+.listing-media img {
+  transform: scale(1);
+  transition: transform 0.55s var(--ease-smooth) !important;
+  will-change: transform;
+}
+
+.listing-card:hover .listing-media img {
+  transform: scale(1.065) !important;
+}
+
+/* Diğer Kartlar (Panel, İstatistik, Rezervasyon Kartları) İçin Şeffaf Modern Cam & Çift Yönlü Yumuşak Hover Giriş/Çıkış */
+.panel-card,
+.stat-card,
+.booking-sticky-card,
+.detail-main-card {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.05);
+  transform: translateY(0);
+  transition:
+    transform 0.36s var(--ease-smooth),
+    box-shadow 0.36s var(--ease-smooth),
+    border-color 0.3s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px -6px rgba(15, 23, 42, 0.12);
+  border-color: rgba(203, 213, 225, 0.95);
+}
+
+/* Tüm Buton ve Sekmeler İçin Çift Yönlü Yumuşak Hover Giriş/Çıkış */
+button,
+.btn,
+.nav-tab,
+.cat-pill,
+.amenity-chip-check,
+.stepper-btn,
+.fav-heart-btn,
+.loc-option-item,
+.cal-day,
+.user-chip,
+.thread-item {
+  transform: translateY(0) scale(1);
+  transition:
+    transform 0.28s var(--ease-smooth),
+    background-color 0.25s var(--ease-smooth),
+    border-color 0.25s var(--ease-smooth),
+    color 0.22s ease,
+    box-shadow 0.28s var(--ease-smooth),
+    opacity 0.22s ease;
+}
+
+.cat-pill:hover,
+.amenity-chip-check:hover {
+  transform: translateY(-2px);
+}
+
+.btn:hover:not(:disabled) {
+  transform: none;
+}
+
+.btn:active:not(:disabled),
+.cat-pill:active,
+.amenity-chip-check:active,
+.stepper-btn:active:not(:disabled),
+.fav-heart-btn:active,
+.cal-day:active,
+.user-chip:active {
+  transform: scale(0.96) !important;
+}
+
+/* Popover ve Modal Yumuşak Açılış */
+.custom-popover-menu {
+  transform-origin: top center;
+  animation: popoverSpringIn 0.24s var(--ease-out-expo) !important;
+}
+
+.modal-overlay {
+  animation: modalBackdropFade 0.22s var(--ease-smooth);
+}
+
+.modal-card {
+  animation: modalSpringPop 0.3s var(--ease-out-expo);
+}
+
+/* Tablo Satırları ve Form Girdileri Yumuşak Geçiş */
+.data-table tbody tr {
+  transition: background-color 0.24s ease;
+}
+
+.data-table tbody tr:hover {
+  background-color: var(--slate-50);
+}
+
+.form-control {
+  transition: border-color 0.25s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth), background-color 0.22s ease !important;
+}
+
+.form-control:focus {
+  box-shadow: 0 6px 16px -4px rgba(255, 56, 92, 0.14), 0 0 0 3px rgba(255, 56, 92, 0.12) !important;
+}
+
+/* Tıklama Dalga (Ripple) Efekti */
+.click-ripple-host {
+  position: relative;
+  overflow: hidden;
+}
+
+.click-ripple-wave {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  width: 64px;
+  height: 64px;
+  background: radial-gradient(circle, rgba(255, 56, 92, 0.26) 0%, rgba(255, 56, 92, 0) 70%);
+  animation: rippleExpand 0.52s var(--ease-out-expo) forwards;
+  z-index: 5;
+}
+
+.btn-primary .click-ripple-wave,
+.btn-dark .click-ripple-wave {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0) 70%);
+}
+
+/* ============================================================================
+   GİRİŞ / KAYIT EKRANI ARKA PLAN SEYAHAT POSTERLERİ (Blurred & Semi-Opaque)
+   ============================================================================ */
+.auth-page-stage {
+  position: relative;
+  height: calc(100vh - 118px);
+  max-height: calc(100vh - 118px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0 16px;
+}
+
+.auth-poster-backdrop {
+  position: fixed;
+  top: 72px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #e2e8f0;
+}
+
+.auth-poster-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(190px, 1fr));
+  grid-auto-rows: 255px;
+  gap: 20px;
+  padding: 18px;
+  width: 108%;
+  margin-left: -4%;
+  margin-top: -25px;
+  filter: blur(2.6px) saturate(1.12);
+  opacity: 0.76;
+  transform: scale(1.02);
+}
+
+.auth-poster-card {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px;
+  background-size: cover;
+  background-position: center;
+}
+
+.auth-poster-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.28) 0%, rgba(15, 23, 42, 0.08) 45%, rgba(15, 23, 42, 0.52) 100%);
+  z-index: 1;
+}
+
+.auth-poster-title {
+  position: relative;
+  z-index: 2;
+  font-size: 1.55rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: center;
+  color: #ffffff;
+  text-shadow: 0 3px 12px rgba(15, 23, 42, 0.45);
+  margin-top: 6px;
+}
+
+.auth-poster-mark {
+  position: relative;
+  z-index: 2;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.85);
+  align-self: flex-end;
+}
+
+.auth-poster-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.12) 0%, rgba(15, 23, 42, 0.28) 100%);
+  z-index: 3;
+}
+
+.auth-foreground-card-wrap {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 540px;
+}
+
+/* ============================================================================
+   SAĞ ALT MODERN "YUKARI ÇIK" (BACK TO TOP) YÜZEN OK BUTONU
+   ============================================================================ */
+.scroll-top-btn {
+  position: fixed;
+  bottom: 26px;
+  right: 26px;
+  z-index: 1050;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  background: linear-gradient(135deg, #ff385c 0%, #e11d48 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 12px 28px -4px rgba(255, 56, 92, 0.45), 0 4px 12px rgba(15, 23, 42, 0.18);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(18px) scale(0.86);
+  transition:
+    opacity 0.32s var(--ease-smooth),
+    visibility 0.32s var(--ease-smooth),
+    transform 0.34s var(--ease-spring),
+    box-shadow 0.28s ease,
+    background 0.28s ease !important;
+}
+
+.scroll-top-btn.visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.scroll-top-btn:hover {
+  transform: translateY(-5px) scale(1.06) !important;
+  box-shadow: 0 16px 34px -4px rgba(255, 56, 92, 0.62), 0 6px 16px rgba(15, 23, 42, 0.24) !important;
+  background: linear-gradient(135deg, #ff4d6d 0%, #be123c 100%);
+}
+
+.scroll-top-btn:active {
+  transform: translateY(-1px) scale(0.95) !important;
+}
+
+.scroll-top-btn svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  transition: transform 0.25s var(--ease-smooth);
+}
+
+.scroll-top-btn:hover svg {
+  transform: translateY(-2px);
+}
+
+/* ============================================================================
+   KARANLIK MOD (DARK THEME) & AÇIK MOD RENK SİSTEMİ VE TAM GÖRÜNÜRLÜK UYUMU
+   ============================================================================ */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --brand: #ff4d6d;
+  --brand-dark: #ff385c;
+  --brand-soft: rgba(255, 77, 109, 0.16);
+  --slate-950: #ffffff;
+  --slate-900: #f8fafc;
+  --slate-800: #e2e8f0;
+  --slate-700: #cbd5e1;
+  --slate-600: #94a3b8;
+  --slate-500: #94a3b8;
+  --slate-400: #64748b;
+  --slate-300: #334155;
+  --slate-200: #1e293b;
+  --slate-100: #162032;
+  --slate-50: #0f172a;
+  --emerald-600: #34d399;
+  --emerald-100: rgba(16, 185, 129, 0.18);
+  --amber-600: #fbbf24;
+  --amber-100: rgba(245, 158, 11, 0.18);
+  --rose-600: #fb7185;
+  --rose-100: rgba(244, 63, 94, 0.18);
+  --indigo-600: #818cf8;
+  --indigo-100: rgba(99, 102, 241, 0.18);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 12px 28px -5px rgba(0, 0, 0, 0.5), 0 8px 12px -6px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 22px 45px -12px rgba(0, 0, 0, 0.65);
+}
+
+html[data-theme="dark"] body {
+  background-color: #0b1120;
+  background-image:
+    radial-gradient(at 10% 8%, rgba(255, 56, 92, 0.08) 0px, transparent 45%),
+    radial-gradient(at 90% 12%, rgba(99, 102, 241, 0.08) 0px, transparent 45%),
+    radial-gradient(at 50% 90%, rgba(14, 165, 233, 0.05) 0px, transparent 50%);
+  color: #f8fafc;
+}
+
+/* Karanlık Mod: Üst Menü (Navbar) */
+html[data-theme="dark"] .main-header {
+  background: rgba(15, 23, 42, 0.86);
+  border-bottom: 1px solid rgba(51, 65, 85, 0.75);
+  box-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] .main-header.scrolled {
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid rgba(71, 85, 105, 0.8);
+  box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.65);
+}
+
+html[data-theme="dark"] .nav-tab {
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"] .nav-tab:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .nav-tab.active {
+  background: rgba(255, 77, 109, 0.18);
+  border-color: rgba(255, 77, 109, 0.4);
+  color: #ff6b8b;
+}
+
+html[data-theme="dark"] .user-avatar-btn {
+  background: rgba(30, 41, 59, 0.9);
+  border-color: rgba(71, 85, 105, 0.9);
+}
+
+html[data-theme="dark"] .avatar-badge-dot {
+  border-color: #0f172a;
+}
+
+html[data-theme="dark"] .user-dropdown-menu {
+  background: rgba(15, 23, 42, 0.97);
+  border: 1px solid rgba(71, 85, 105, 0.85);
+  box-shadow: 0 20px 44px -6px rgba(0, 0, 0, 0.7);
+}
+
+html[data-theme="dark"] .user-dropdown-divider {
+  background: rgba(51, 65, 85, 0.85);
+}
+
+html[data-theme="dark"] .user-dropdown-item {
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"] .user-dropdown-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+/* Karanlık Mod: Kartlar, Paneller, Tablolar, İlan Kartları */
+html[data-theme="dark"] .panel-card,
+html[data-theme="dark"] .stat-card,
+html[data-theme="dark"] .booking-sticky-card,
+html[data-theme="dark"] .detail-main-card,
+html[data-theme="dark"] .listing-card,
+html[data-theme="dark"] .filters-toolbar {
+  background: rgba(15, 23, 42, 0.9) !important;
+  border: 1px solid rgba(51, 65, 85, 0.85) !important;
+  color: #f8fafc;
+  box-shadow: 0 8px 26px -4px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] .listing-card:hover {
+  border-color: rgba(100, 116, 139, 0.9) !important;
+  box-shadow: 0 22px 44px -10px rgba(0, 0, 0, 0.7) !important;
+}
+
+html[data-theme="dark"] .card-type-badge {
+  background: rgba(15, 23, 42, 0.88);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+html[data-theme="dark"] .fav-heart-btn {
+  background: rgba(15, 23, 42, 0.84);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+/* Karanlık Mod: Arama Çubuğu ve Popover Menüler */
+html[data-theme="dark"] .search-bar-grid {
+  background: #1e293b !important;
+  border: 1px solid rgba(71, 85, 105, 0.9);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] .search-field {
+  border-right-color: rgba(71, 85, 105, 0.65);
+}
+
+html[data-theme="dark"] .search-field:hover,
+html[data-theme="dark"] .search-field:focus-within {
+  background: rgba(51, 65, 85, 0.55);
+}
+
+html[data-theme="dark"] .search-field label {
+  color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .search-field input,
+html[data-theme="dark"] .search-field select,
+html[data-theme="dark"] .custom-popover-trigger {
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .search-field input::placeholder,
+html[data-theme="dark"] .date-val-empty {
+  color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .date-val-filled {
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .custom-popover-menu {
+  background: #0f172a !important;
+  border: 1px solid #334155 !important;
+  color: #f8fafc !important;
+  box-shadow: 0 24px 54px -10px rgba(0, 0, 0, 0.75) !important;
+}
+
+html[data-theme="dark"] .loc-option-item:hover {
+  background: #1e293b !important;
+}
+
+html[data-theme="dark"] .loc-option-item.active {
+  background: rgba(255, 77, 109, 0.16) !important;
+}
+
+html[data-theme="dark"] .loc-option-title {
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .loc-option-sub {
+  color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .stepper-btn {
+  background: #1e293b !important;
+  border-color: #475569 !important;
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .stepper-btn:hover:not(:disabled) {
+  border-color: var(--brand) !important;
+  color: var(--brand) !important;
+}
+
+/* Karanlık Mod: Kategori Hapları, Olanak Çipleri, Form Elemanları ve Butonlar */
+html[data-theme="dark"] .cat-pill,
+html[data-theme="dark"] .amenity-chip-check,
+html[data-theme="dark"] .price-range-control {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] .cat-pill:hover,
+html[data-theme="dark"] .amenity-chip-check:hover {
+  background: #334155 !important;
+  border-color: #64748b !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .cat-pill.active {
+  background: linear-gradient(135deg, #ff385c 0%, #e11d48 100%) !important;
+  border-color: #ff4d6d !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .amenity-chip-check.selected {
+  background: rgba(255, 77, 109, 0.2) !important;
+  border-color: #ff4d6d !important;
+  color: #ff8fa3 !important;
+}
+
+html[data-theme="dark"] .form-control,
+html[data-theme="dark"] input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not(.chat-glass-input),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .search-field input {
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+
+html[data-theme="dark"] .form-control::placeholder,
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #64748b !important;
+}
+
+html[data-theme="dark"] .btn-outline {
+  background: #1e293b !important;
+  color: #f1f5f9 !important;
+  border-color: #475569 !important;
+}
+
+html[data-theme="dark"] .btn-outline:hover {
+  background: #334155 !important;
+  border-color: #64748b !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .btn-dark {
+  background: linear-gradient(90deg, #334155 0%, #475569 50%, #1e293b 100%);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #ffffff;
+}
+
+/* Karanlık Mod: Tablolar ve Modallar */
+html[data-theme="dark"] .data-table th {
+  background: #1e293b !important;
+  color: #94a3b8 !important;
+  border-bottom-color: #334155 !important;
+}
+
+html[data-theme="dark"] .data-table td {
+  border-bottom-color: #1e293b !important;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"] .data-table tbody tr:hover {
+  background-color: rgba(30, 41, 59, 0.65) !important;
+}
+
+html[data-theme="dark"] .modal-box {
+  background: rgba(15, 23, 42, 0.96) !important;
+  border: 1px solid rgba(71, 85, 105, 0.8) !important;
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .auth-redirect-card {
+  background: rgba(15, 23, 42, 0.96);
+  border-color: rgba(71, 85, 105, 0.85);
+}
+
+/* Karanlık Mod: Takvim ve Fiyat Dökümü */
+html[data-theme="dark"] .availability-calendar-panel {
+  background: linear-gradient(180deg, #0f172a 0%, #162032 100%) !important;
+  border-color: #334155 !important;
+}
+
+html[data-theme="dark"] .calendar-box {
+  background: #0b1120 !important;
+  border-color: #1e293b !important;
+}
+
+html[data-theme="dark"] .cal-day.available {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .cal-day.available .cal-day-num {
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .cal-day.available:hover {
+  background: rgba(255, 77, 109, 0.16) !important;
+  border-color: var(--brand) !important;
+}
+
+html[data-theme="dark"] .cal-day.booked {
+  background: rgba(244, 63, 94, 0.15) !important;
+  border-color: rgba(244, 63, 94, 0.32) !important;
+  color: #fda4af !important;
+}
+
+html[data-theme="dark"] .cal-day.past {
+  background: rgba(15, 23, 42, 0.6) !important;
+  border-color: #1e293b !important;
+  color: #475569 !important;
+}
+
+html[data-theme="dark"] .cal-step-tabs {
+  background: #1e293b !important;
+}
+
+html[data-theme="dark"] .date-step-tab.active {
+  background: #0f172a !important;
+  border-color: #334155 !important;
+}
+
+html[data-theme="dark"] .date-step-tab strong {
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .cal-nav-btn {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .popover-cal-day {
+  background: linear-gradient(180deg, #1e293b 0%, rgba(16, 185, 129, 0.14) 100%) !important;
+  border-color: rgba(52, 211, 153, 0.28) !important;
+  color: #ecfdf5 !important;
+}
+
+html[data-theme="dark"] .popover-cal-day:hover:not(.empty):not(.is-past):not(.is-booked):not(.is-blocked) {
+  background: rgba(16, 185, 129, 0.28) !important;
+  border-color: #10b981 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .popover-cal-day.in-range {
+  background: rgba(255, 77, 109, 0.22) !important;
+  border-color: rgba(255, 77, 109, 0.38) !important;
+  color: #ffccd5 !important;
+}
+
+html[data-theme="dark"] .price-breakdown-card {
+  background: #162032 !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .breakdown-row {
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .breakdown-row.total {
+  border-top-color: #334155 !important;
+  color: #ffffff !important;
+}
+
+/* Karanlık Mod: Mesajlar ve İlan Sihirbazı (Wizard) */
+html[data-theme="dark"] .messages-scenic-veil {
+  background: linear-gradient(
+    180deg,
+    rgba(11, 17, 32, 0.78) 0%,
+    rgba(11, 17, 32, 0.68) 45%,
+    rgba(11, 17, 32, 0.85) 100%
+  );
+}
+
+html[data-theme="dark"] .messages-stage-header,
+html[data-theme="dark"] .chat-container {
+  background: rgba(15, 23, 42, 0.84) !important;
+  border-color: rgba(71, 85, 105, 0.65) !important;
+}
+
+html[data-theme="dark"] .chat-sidebar {
+  background: rgba(15, 23, 42, 0.75) !important;
+  border-right-color: rgba(51, 65, 85, 0.75) !important;
+}
+
+html[data-theme="dark"] .chat-sidebar-header,
+html[data-theme="dark"] .chat-main-header {
+  background: rgba(30, 41, 59, 0.75) !important;
+  border-bottom-color: rgba(51, 65, 85, 0.75) !important;
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .chat-thread-item {
+  border-bottom-color: rgba(51, 65, 85, 0.5) !important;
+}
+
+html[data-theme="dark"] .chat-thread-item:hover {
+  background: rgba(30, 41, 59, 0.75) !important;
+}
+
+html[data-theme="dark"] .chat-thread-item.active {
+  background: rgba(30, 41, 59, 0.95) !important;
+}
+
+html[data-theme="dark"] .msg-bubble.theirs {
+  background: rgba(30, 41, 59, 0.95) !important;
+  border-color: rgba(71, 85, 105, 0.8) !important;
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .chat-glass-composer {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0) 0%, rgba(15, 23, 42, 0.75) 100%) !important;
+}
+
+html[data-theme="dark"] .chat-glass-pill {
+  background: rgba(30, 41, 59, 0.92) !important;
+  border-color: rgba(71, 85, 105, 0.85) !important;
+}
+
+html[data-theme="dark"] .chat-glass-input {
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .wizard-step-tab {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .wizard-step-tab.active {
+  background: rgba(255, 77, 109, 0.16) !important;
+  border-color: var(--brand) !important;
+  color: #ff6b8b !important;
+}
+
+html[data-theme="dark"] .auth-poster-backdrop {
+  background: #090d16;
+}
+
+/* Karanlık Mod: Satır içi (inline) beyaz arka planlı kart ve kutuların otomatik uyumu */
+html[data-theme="dark"] [style*="background:#fff"],
+html[data-theme="dark"] [style*="background: #fff"],
+html[data-theme="dark"] [style*="background:#ffffff"],
+html[data-theme="dark"] [style*="background: #ffffff"],
+html[data-theme="dark"] [style*="background: rgb(255, 255, 255)"],
+html[data-theme="dark"] [style*="background:rgb(255,255,255)"],
+html[data-theme="dark"] [style*="background:rgba(255,255,255"] {
+  background: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+
+html[data-theme="dark"] [style*="background:#f0fdf4"],
+html[data-theme="dark"] [style*="background:#ecfdf5"] {
+  background: rgba(16, 185, 129, 0.14) !important;
+  border-color: rgba(16, 185, 129, 0.35) !important;
+  color: #d1fae5 !important;
+}
+
+html[data-theme="dark"] [style*="background:#fff1f2"],
+html[data-theme="dark"] [style*="background:#fef2f2"] {
+  background: rgba(244, 63, 94, 0.15) !important;
+  border-color: rgba(244, 63, 94, 0.35) !important;
+  color: #ffe4e6 !important;
+}
+
+html[data-theme="dark"] [style*="background:#fffbeb"] {
+  background: rgba(245, 158, 11, 0.15) !important;
+  border-color: rgba(245, 158, 11, 0.35) !important;
+  color: #fef3c7 !important;
+}
+
+html[data-theme="dark"] [style*="color:#0f172a"],
+html[data-theme="dark"] [style*="color:#1e293b"],
+html[data-theme="dark"] [style*="color:#334155"] {
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] [style*="color:#475569"],
+html[data-theme="dark"] [style*="color:#64748b"] {
+  color: #94a3b8 !important;
+}
