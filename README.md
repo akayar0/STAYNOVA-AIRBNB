@@ -4,7 +4,7 @@
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fakayar0%2FSTAYNOVA-AIRBNB)
 
 ### 🌐 Canlı Yayın (Vercel) ve Demo Hesaplar
-* **Canlı Ana Uygulama (Vercel):** [https://staynovaa.vercel.app/#explore](https://staynovaa.vercel.app/#explore)
+* **Canlı Ana Uygulama (Vercel):** [https://staynovaa.vercel.app](https://staynovaa.vercel.app)
 * **Canlı Gizli Yönetici Portalı (Admin):** [https://staynovaa.vercel.app/yonetim-paneli](https://staynovaa.vercel.app/yonetim-paneli)
 * **GitHub Deposu:** [https://github.com/akayar0/STAYNOVA-AIRBNB](https://github.com/akayar0/STAYNOVA-AIRBNB)
 
@@ -101,22 +101,4 @@ STAYNOVA-AIRBNB/
 ---
 ---
 
-# 📅 1. HAFTA: AIR Sprint 1 — Temel Altyapı, Yetkilendirme ve İlan Girişi
 
-## 🖥️ 1. Haftada Sitenin Genel Görünümü Nasıldır? (Hoca Sorarsa Gösterilecek Durum)
-1. Haftanın sonunda sitede henüz Keşfet Arama Motoru, Ödeme, Yorumlar, Mesajlaşma veya Favoriler **yoktur**.
-- Site açıldığında kullanıcıyı doğrudan **e-Okul tarzı ikiye ayrılmış "Misafir Giriş/Kayıt" ve "Ev Sahibi Giriş/Kayıt" Portalı (`AIR-43`)** karşılar.
-- Üst menüde yalnızca **3 sekme** görünür:
-  1. `🔐 Giriş & Kayıt Portalı (AIR-42 / AIR-43)`
-  2. `👤 Profil Yönetimi (AIR-43)`
-  3. `🏠 Ev Sahibi İlan Sihirbazı & Müsaitlik Takvimi (AIR-45 / AIR-47)`
-
-> 💡 **Hocaya 1. Hafta Görünümünü Canlı Göstermek İçin:** `public/js/layers/04-controller-layer/routerAndLayoutController.js` içindeki `tabs` dizisini 1. hafta modunda çalıştırmak için aşağıdaki 1. hafta menü kodunu kullanabilirsiniz:
-```javascript
-// 1. HAFTA (SPRINT 1) ÜST MENÜ VE VARSAYILAN EKRAN GÖRÜNÜM KODU
-const tabs = [
-  { id: 'auth', label: '🔐 Giriş & Kayıt Portalı (AIR-42/43)' },
-  { id: 'profile', label: '👤 Profil Yönetimi (AIR-43)' },
-  { id: 'host', label: '🏠 Ev Sahibi İlan Sihirbazı & Takvim (AIR-45/47)' }
-];
-```
