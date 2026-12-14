@@ -4,8 +4,8 @@
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fakayar0%2FSTAYNOVA-AIRBNB)
 
 ### 🌐 Canlı Yayın (Vercel) ve Demo Hesaplar
-* **Canlı Ana Uygulama (Vercel):** [https://staynova-airbnb.vercel.app](https://staynova-airbnb.vercel.app)
-* **Canlı Gizli Yönetici Portalı (Admin):** [https://staynova-airbnb.vercel.app/yonetim-paneli](https://staynova-airbnb.vercel.app/yonetim-paneli)
+* **Canlı Ana Uygulama (Vercel):** [https://staynovaa.vercel.app/#explore](https://staynovaa.vercel.app/#explore)
+* **Canlı Gizli Yönetici Portalı (Admin):** [https://staynovaa.vercel.app/yonetim-paneli](https://staynovaa.vercel.app/yonetim-paneli)
 * **GitHub Deposu:** [https://github.com/akayar0/STAYNOVA-AIRBNB](https://github.com/akayar0/STAYNOVA-AIRBNB)
 
 | Demo Rol | E-Posta | Şifre | Giriş Noktası |
