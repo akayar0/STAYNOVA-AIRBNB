@@ -166,6 +166,9 @@ function initDb() {
     db.exec("ALTER TABLE users ADD COLUMN status_reason TEXT DEFAULT ''");
   } catch (_) {}
   try {
+    db.exec("ALTER TABLE users ADD COLUMN host_alerts_json TEXT NOT NULL DEFAULT '[]'");
+  } catch (_) {}
+  try {
     db.exec("ALTER TABLE payments ADD COLUMN iyzico_payment_id TEXT DEFAULT ''");
   } catch (_) {}
   try {

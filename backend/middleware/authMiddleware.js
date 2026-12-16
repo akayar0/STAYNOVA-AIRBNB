@@ -16,8 +16,8 @@ function parseBody(req) {
     let body = '';
     req.on('data', chunk => {
       body += chunk;
-      if (body.length > 5 * 1024 * 1024) {
-        reject(new Error('İstek boyutu çok büyük.'));
+      if (body.length > 15 * 1024 * 1024) {
+        reject(new Error('İstek boyutu çok büyük (maks. 15 MB).'));
       }
     });
     req.on('end', () => {
@@ -38,6 +38,11 @@ function formatUser(u) {
   try {
     preferences = JSON.parse(u.preferences_json || '{}');
   } catch (_) {}
+  let hostAlerts = [];
+  try {
+    hostAlerts = JSON.parse(u.host_alerts_json || '[]');
+    if (!Array.isArray(hostAlerts)) hostAlerts = [];
+  } catch (_) {}
   return {
     id: u.id,
     name: u.name,
@@ -48,6 +53,7 @@ function formatUser(u) {
     bio: u.bio || '',
     city: u.city || '',
     preferences,
+    hostAlerts,
     status: u.status,
     statusReason: u.status_reason || (preferences && preferences.statusReason) || '',
     createdAt: u.created_at

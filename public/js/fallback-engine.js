@@ -1362,6 +1362,16 @@
           createdAt: nowIso
         });
       }
+      pushLocalHostAlert(dbObj, hostId, {
+        listingId: l.id,
+        listingTitle: l.title,
+        action: 'warning',
+        warningNumber: nextWarnings,
+        reasons: [`Düşük misafir değerlendirme puanı (< 2,5 ★): ${criteriaSummary}`],
+        customNote: 'Lütfen eksiklikleri gideriniz; benzer şikayetler tekrarlanırsa ilanınız yayından kaldırılacaktır.',
+        summary: modNote,
+        createdAt: nowIso
+      });
       saveLocalDb(dbObj);
       return { triggered: true, action: 'warning', warningCount: nextWarnings, criteriaSummary, message: modNote };
     }
@@ -1386,8 +1396,135 @@
         createdAt: nowIso
       });
     }
+    pushLocalHostAlert(dbObj, hostId, {
+      listingId: l.id,
+      listingTitle: l.title,
+      action: 'removed',
+      warningNumber: nextWarnings,
+      reasons: [`Tekrarlanan düşük misafir şikayetleri (< 2,5 ★): ${criteriaSummary}`],
+      customNote: 'Gerekli iyileştirmeleri yaptıktan sonra ilanınızı düzenleyip yeniden moderasyon onayına gönderebilirsiniz.',
+      summary: removalNote,
+      createdAt: nowIso
+    });
     saveLocalDb(dbObj);
     return { triggered: true, action: 'auto_removed', warningCount: nextWarnings, criteriaSummary, message: removalNote };
+  }
+
+  function pushLocalHostAlert(dbObj, hostId, alertPayload) {
+    if (!hostId || !dbObj || !Array.isArray(dbObj.users)) return null;
+    const hostUser = dbObj.users.find(u => Number(u.id) === Number(hostId));
+    if (!hostUser) return null;
+    if (!Array.isArray(hostUser.hostAlerts)) hostUser.hostAlerts = [];
+    const alertObj = {
+      id: `ha_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      listingId: Number(alertPayload.listingId || 0),
+      listingTitle: String(alertPayload.listingTitle || 'İlanınız'),
+      action: alertPayload.action === 'removed' ? 'removed' : 'warning',
+      warningNumber: Number(alertPayload.warningNumber || 1),
+      reasons: Array.isArray(alertPayload.reasons) ? alertPayload.reasons.filter(Boolean) : [],
+      customNote: String(alertPayload.customNote || '').trim(),
+      summary: String(alertPayload.summary || '').trim(),
+      createdAt: alertPayload.createdAt || new Date().toISOString(),
+      acknowledged: false
+    };
+    hostUser.hostAlerts.unshift(alertObj);
+    if (hostUser.hostAlerts.length > 30) hostUser.hostAlerts = hostUser.hostAlerts.slice(0, 30);
+    return alertObj;
+  }
+
+  function executeLocalAdminListingQualityAction(dbObj, listingId, { action = 'warn', reasons = [], customNote = '' } = {}) {
+    const l = (dbObj.listings || []).find(item => Number(item.id) === Number(listingId));
+    if (!l) throw new Error('İlan bulunamadı.');
+    const cleanReasons = Array.isArray(reasons) ? reasons.map(r => String(r || '').trim()).filter(Boolean) : [];
+    const cleanNote = String(customNote || '').trim();
+    if (cleanReasons.length === 0 && !cleanNote) {
+      throw new Error('Lütfen en az bir gerekçe işaretleyin veya açıklama yazın.');
+    }
+    if (!Array.isArray(l.warningHistory)) l.warningHistory = [];
+    const prevWarnings = Number(l.warningCount || 0);
+    const nextWarnings = prevWarnings + 1;
+    const nowIso = new Date().toISOString();
+    const adminId = 3;
+    const hostId = Number(l.hostId || 2);
+    const threadKey = `listing_${l.id}_u_${Math.min(adminId, hostId)}_${Math.max(adminId, hostId)}`;
+    const reasonText = [
+      ...cleanReasons,
+      ...(cleanNote ? [`Yönetici Notu: ${cleanNote}`] : [])
+    ].join(' • ');
+
+    if (action === 'remove') {
+      const removalNote = `🚫 YÖNETİCİ KARARIYLA YAYINDAN KALDIRILDI: ${reasonText}`;
+      l.status = 'rejected';
+      l.adminApproved = false;
+      l.warningCount = nextWarnings;
+      l.moderationNote = removalNote;
+      l.warningHistory.unshift({ date: nowIso, action: 'admin_removed', warningNumber: nextWarnings, reasons: cleanReasons, customNote: cleanNote, note: removalNote });
+      if (hostId !== adminId) {
+        dbObj.messages.push({
+          id: Date.now() + 4,
+          threadKey,
+          listingId: l.id,
+          senderId: adminId,
+          receiverId: hostId,
+          content: `🚫 StayNova İlan Kaldırma Bildirimi: "${l.title}" ilanınız yönetici incelemesi sonucu yayından kaldırılmıştır. Gerekçe: ${reasonText}`,
+          isRead: false,
+          archivedBySender: false,
+          archivedByReceiver: false,
+          createdAt: nowIso
+        });
+      }
+      pushLocalHostAlert(dbObj, hostId, {
+        listingId: l.id,
+        listingTitle: l.title,
+        action: 'removed',
+        warningNumber: nextWarnings,
+        reasons: cleanReasons,
+        customNote: cleanNote,
+        summary: removalNote,
+        createdAt: nowIso
+      });
+      saveLocalDb(dbObj);
+      return {
+        message: `"${l.title}" ilanı seçilen gerekçelerle yayından kaldırıldı ve ev sahibinin giriş ekranına bildirim gönderildi.`,
+        action: 'removed',
+        warningCount: nextWarnings
+      };
+    }
+
+    const modNote = `⚠️ RESMİ KALİTE İHTARI (#${nextWarnings}): ${reasonText}`;
+    l.warningCount = nextWarnings;
+    l.moderationNote = modNote;
+    l.warningHistory.unshift({ date: nowIso, action: 'admin_warning', warningNumber: nextWarnings, reasons: cleanReasons, customNote: cleanNote, note: modNote });
+    if (hostId !== adminId) {
+      dbObj.messages.push({
+        id: Date.now() + 5,
+        threadKey,
+        listingId: l.id,
+        senderId: adminId,
+        receiverId: hostId,
+        content: `⚠️ StayNova Resmi Kalite İhtarı (#${nextWarnings}): "${l.title}" ilanınız hakkında yönetici ihtarı düzenlenmiştir. Gerekçe: ${reasonText}. Lütfen eksiklikleri en kısa sürede gideriniz.`,
+        isRead: false,
+        archivedBySender: false,
+        archivedByReceiver: false,
+        createdAt: nowIso
+      });
+    }
+    pushLocalHostAlert(dbObj, hostId, {
+      listingId: l.id,
+      listingTitle: l.title,
+      action: 'warning',
+      warningNumber: nextWarnings,
+      reasons: cleanReasons,
+      customNote: cleanNote,
+      summary: modNote,
+      createdAt: nowIso
+    });
+    saveLocalDb(dbObj);
+    return {
+      message: `"${l.title}" ilanı için #${nextWarnings} numaralı ihtar kaydedildi ve ev sahibinin giriş ekranına bildirim gönderildi.`,
+      action: 'warning',
+      warningCount: nextWarnings
+    };
   }
 
   function saveLocalDb(dbObj) {
@@ -1796,6 +1933,20 @@
       return { message: 'Hesap işlemi tamamlandı.' };
     }
 
+    if (pathname === '/api/users/me/alerts/acknowledge' && method === 'POST') {
+      if (!currentUser) throw new Error('Yetkisiz erişim.');
+      const u = dbObj.users.find(item => Number(item.id) === Number(currentUser.id));
+      if (u) {
+        if (!Array.isArray(u.hostAlerts)) u.hostAlerts = [];
+        const targetIds = Array.isArray(body.alertIds) && body.alertIds.length > 0 ? new Set(body.alertIds) : null;
+        const nowIso = new Date().toISOString();
+        u.hostAlerts = u.hostAlerts.map(a => (!targetIds || targetIds.has(a.id)) ? { ...a, acknowledged: true, acknowledgedAt: nowIso } : a);
+        saveLocalDb(dbObj);
+        return { message: 'Uyarı bildirimi okundu olarak işaretlendi.', user: u };
+      }
+      return { message: 'Uyarı bildirimi okundu olarak işaretlendi.' };
+    }
+
     if (pathname === '/api/listings' && method === 'GET') {
       let list = dbObj.listings.map(l => enrichLocalListing(dbObj, l));
       if (params.get('includeAll') !== 'true') {
@@ -1897,7 +2048,8 @@
         ...safeBody,
         hostId: existing.hostId,
         createdByUserId: existing.createdByUserId || existing.hostId,
-        ownershipVerifiedV2: true
+        ownershipVerifiedV2: true,
+        updatedAt: new Date().toISOString()
       };
       saveLocalDb(dbObj);
       return { message: 'İlan güncellendi.', listing: enrichLocalListing(dbObj, dbObj.listings[idx]) };
@@ -2363,12 +2515,30 @@
           flaggedReviewsCount: dbObj.reviews.filter(rv => rv.status === 'flagged').length
         },
         monthlyAnalytics: [
-          { month: 'May 2026', revenue: 48500, reservations: 4, newUsers: 18 },
-          { month: 'Haz 2026', revenue: 84200, reservations: 7, newUsers: 29 },
-          { month: 'Tem 2026', revenue: 142000, reservations: 11, newUsers: 44 },
-          { month: 'Ağu 2026', revenue: 168500, reservations: 14, newUsers: 56 },
-          { month: 'Eyl 2026', revenue: 112400, reservations: 9, newUsers: 38 },
-          { month: 'Eki 2026', revenue: totalRev, reservations: enrichedRes.length, newUsers: 64 }
+          { ym: '2025-01', year: 2025, monthNum: 1, month: 'Oca 2025', revenue: 18400, reservations: 2, newUsers: 9 },
+          { ym: '2025-02', year: 2025, monthNum: 2, month: 'Şub 2025', revenue: 21900, reservations: 2, newUsers: 11 },
+          { ym: '2025-03', year: 2025, monthNum: 3, month: 'Mar 2025', revenue: 27600, reservations: 3, newUsers: 14 },
+          { ym: '2025-04', year: 2025, monthNum: 4, month: 'Nis 2025', revenue: 34200, reservations: 3, newUsers: 16 },
+          { ym: '2025-05', year: 2025, monthNum: 5, month: 'May 2025', revenue: 43800, reservations: 4, newUsers: 19 },
+          { ym: '2025-06', year: 2025, monthNum: 6, month: 'Haz 2025', revenue: 69500, reservations: 6, newUsers: 24 },
+          { ym: '2025-07', year: 2025, monthNum: 7, month: 'Tem 2025', revenue: 108400, reservations: 9, newUsers: 33 },
+          { ym: '2025-08', year: 2025, monthNum: 8, month: 'Ağu 2025', revenue: 124600, reservations: 11, newUsers: 39 },
+          { ym: '2025-09', year: 2025, monthNum: 9, month: 'Eyl 2025', revenue: 81300, reservations: 7, newUsers: 26 },
+          { ym: '2025-10', year: 2025, monthNum: 10, month: 'Eki 2025', revenue: 64900, reservations: 6, newUsers: 22 },
+          { ym: '2025-11', year: 2025, monthNum: 11, month: 'Kas 2025', revenue: 52100, reservations: 5, newUsers: 18 },
+          { ym: '2025-12', year: 2025, monthNum: 12, month: 'Ara 2025', revenue: 74800, reservations: 6, newUsers: 27 },
+          { ym: '2026-01', year: 2026, monthNum: 1, month: 'Oca 2026', revenue: 41200, reservations: 4, newUsers: 17 },
+          { ym: '2026-02', year: 2026, monthNum: 2, month: 'Şub 2026', revenue: 39800, reservations: 3, newUsers: 15 },
+          { ym: '2026-03', year: 2026, monthNum: 3, month: 'Mar 2026', revenue: 46500, reservations: 4, newUsers: 20 },
+          { ym: '2026-04', year: 2026, monthNum: 4, month: 'Nis 2026', revenue: 54900, reservations: 5, newUsers: 23 },
+          { ym: '2026-05', year: 2026, monthNum: 5, month: 'May 2026', revenue: 68500, reservations: 6, newUsers: 25 },
+          { ym: '2026-06', year: 2026, monthNum: 6, month: 'Haz 2026', revenue: 94200, reservations: 8, newUsers: 32 },
+          { ym: '2026-07', year: 2026, monthNum: 7, month: 'Tem 2026', revenue: 142000, reservations: 11, newUsers: 44 },
+          { ym: '2026-08', year: 2026, monthNum: 8, month: 'Ağu 2026', revenue: 168500, reservations: 14, newUsers: 56 },
+          { ym: '2026-09', year: 2026, monthNum: 9, month: 'Eyl 2026', revenue: 112400, reservations: 9, newUsers: 38 },
+          { ym: '2026-10', year: 2026, monthNum: 10, month: 'Eki 2026', revenue: 126800, reservations: 10, newUsers: 47 },
+          { ym: '2026-11', year: 2026, monthNum: 11, month: 'Kas 2026', revenue: 138900, reservations: 11, newUsers: 53 },
+          { ym: '2026-12', year: 2026, monthNum: 12, month: 'Ara 2026', revenue: totalRev, reservations: enrichedRes.length, newUsers: 64 }
         ],
         users: dbObj.users,
         listings: enrichedListings,
@@ -2394,6 +2564,11 @@
       return { message: 'Kullanıcı hesap durumu güncellendi.' };
     }
 
+    if (pathname.startsWith('/api/admin/listings/') && pathname.endsWith('/quality-action') && method === 'POST') {
+      const id = Number(pathname.split('/')[4]);
+      return executeLocalAdminListingQualityAction(dbObj, id, body || {});
+    }
+
     if (pathname.startsWith('/api/admin/listings/') && pathname.endsWith('/quality-check') && method === 'POST') {
       const id = Number(pathname.split('/')[4]);
       const qRes = evaluateLocalListingQuality(dbObj, id, null);
@@ -2417,6 +2592,17 @@
         delete safeAdminBody.createdByUserId;
         Object.assign(l, safeAdminBody);
         l.adminApproved = body.status === 'active';
+        if (body.status === 'rejected') {
+          pushLocalHostAlert(dbObj, l.hostId, {
+            listingId: l.id,
+            listingTitle: l.title,
+            action: 'removed',
+            warningNumber: Number(l.warningCount || 0) + 1,
+            reasons: body.moderationNote ? [String(body.moderationNote)] : ['İlan yönetici moderasyonu sonucu yayından kaldırıldı.'],
+            customNote: '',
+            summary: String(body.moderationNote || 'İlanınız yayından kaldırıldı.')
+          });
+        }
       }
       saveLocalDb(dbObj);
       return { message: 'İlan moderasyon durumu güncellendi.' };

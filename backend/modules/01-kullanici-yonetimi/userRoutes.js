@@ -42,6 +42,10 @@ async function handleUserRoutes(req, res, pathname) {
     await userController.changeAccountStatus(req, res);
     return true;
   }
+  if (pathname === '/api/users/me/alerts/acknowledge' && req.method === 'POST') {
+    await userController.acknowledgeHostAlerts(req, res);
+    return true;
+  }
   return false;
 }
 

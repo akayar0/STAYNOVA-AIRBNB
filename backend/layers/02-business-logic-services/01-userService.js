@@ -359,6 +359,38 @@ const userService = {
       };
     }
     return { status: 400, data: { error: 'Geçersiz hesap işlemi.' } };
+  },
+
+  acknowledgeHostAlerts(authUser, body = {}) {
+    const { db, exportReadableDatabaseFiles } = require('../../db');
+    const row = db.prepare('SELECT id, host_alerts_json FROM users WHERE id = ?').get(Number(authUser.id));
+    if (!row) {
+      return { status: 404, data: { error: 'Kullanıcı bulunamadı.' } };
+    }
+    let alerts = [];
+    try {
+      alerts = JSON.parse(row.host_alerts_json || '[]');
+      if (!Array.isArray(alerts)) alerts = [];
+    } catch (_) {
+      alerts = [];
+    }
+    const targetIds = Array.isArray(body.alertIds) && body.alertIds.length > 0 ? new Set(body.alertIds) : null;
+    const nowIso = new Date().toISOString();
+    alerts = alerts.map(a => {
+      if (!targetIds || targetIds.has(a.id)) {
+        return { ...a, acknowledged: true, acknowledgedAt: nowIso };
+      }
+      return a;
+    });
+    db.prepare('UPDATE users SET host_alerts_json = ? WHERE id = ?').run(JSON.stringify(alerts), Number(authUser.id));
+    if (typeof exportReadableDatabaseFiles === 'function') {
+      exportReadableDatabaseFiles();
+    }
+    const fresh = userRepository.findById(authUser.id);
+    return {
+      status: 200,
+      data: { message: 'Uyarı bildirimi okundu olarak işaretlendi.', user: formatUser(fresh) }
+    };
   }
 };
 

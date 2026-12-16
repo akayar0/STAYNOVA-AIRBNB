@@ -301,7 +301,138 @@ Object.assign(app, {
         this.syncHistoryEntry(this.state.currentView, initialRoute.payload, true);
         this.renderAll();
       }
+      if (this.state.user) {
+        setTimeout(() => this.checkAndShowHostAlerts(), 220);
+      }
     }
+  },
+
+  getUnreadHostAlerts() {
+    const u = this.state.user;
+    if (!u || !Array.isArray(u.hostAlerts)) return [];
+    return u.hostAlerts.filter(a => a && !a.acknowledged);
+  },
+
+  checkAndShowHostAlerts() {
+    if (typeof window !== 'undefined' && window.IS_ADMIN_PORTAL) return;
+    const unread = this.getUnreadHostAlerts();
+    if (!unread.length) return;
+    const modal = document.getElementById('modalContainer');
+    if (!modal) return;
+    if (modal.querySelector('.host-alert-notice-modal')) return;
+    this.showHostAlertsModal(unread);
+  },
+
+  showHostAlertsModal(alerts) {
+    const modal = document.getElementById('modalContainer');
+    if (!modal || !alerts || !alerts.length) return;
+
+    const hasRemoved = alerts.some(a => a.action === 'removed');
+    const accent = hasRemoved ? '#e11d48' : '#d97706';
+    const alertIds = alerts.map(a => a.id).filter(Boolean);
+    const primaryListingId = alerts[0] && alerts[0].listingId ? Number(alerts[0].listingId) : 0;
+
+    modal.innerHTML = `
+      <div class="modal-backdrop">
+        <div class="modal-box host-alert-notice-modal" style="max-width:580px;padding:24px 22px;">
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
+            <div style="width:56px;height:56px;border-radius:16px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1.85rem;background:${hasRemoved ? 'rgba(225,29,72,0.12)' : 'rgba(245,158,11,0.15)'};border:1.5px solid ${hasRemoved ? 'rgba(225,29,72,0.35)' : 'rgba(245,158,11,0.4)'};">
+              ${hasRemoved ? '🚫' : '⚠️'}
+            </div>
+            <div>
+              <div style="font-size:0.72rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:${accent};">
+                STAYNOVA YÖNETİM & KALİTE DENETİM BİLDİRİMİ
+              </div>
+              <h3 style="font-size:1.22rem;font-weight:800;margin:2px 0 0;color:var(--slate-900);">
+                ${hasRemoved ? 'İlanınız Hakkında Yayından Kaldırma Kararı' : 'İlanınız Hakkında Resmi Kalite İhtarı'}
+              </h3>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px;max-height:54vh;overflow-y:auto;padding-right:4px;margin-bottom:16px;">
+            ${alerts.map(a => {
+              const isRem = a.action === 'removed';
+              const dtStr = a.createdAt ? new Date(a.createdAt).toLocaleString('tr-TR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+              const reasonsList = Array.isArray(a.reasons) && a.reasons.length > 0
+                ? a.reasons
+                : (a.summary ? [a.summary] : ['Kalite standartları incelemesi sonucu işlem uygulanmıştır.']);
+              return `
+                <div style="padding:14px;border-radius:14px;background:${isRem ? 'rgba(225,29,72,0.07)' : 'rgba(245,158,11,0.09)'};border:1px solid ${isRem ? 'rgba(225,29,72,0.3)' : 'rgba(245,158,11,0.38)'};">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                    <div style="font-weight:800;font-size:0.95rem;color:var(--slate-900);">
+                      🏠 ${this.escapeHtml(a.listingTitle || 'İlanınız')}
+                    </div>
+                    <span class="status-pill ${isRem ? 'cancelled' : 'pending'}" style="font-size:0.7rem;">
+                      ${isRem ? '🚫 İlan Yayından Kaldırıldı' : `⚠️ Resmi İhtar (#${a.warningNumber || 1})`}
+                    </span>
+                  </div>
+
+                  <div style="font-size:0.78rem;font-weight:800;color:${isRem ? '#be123c' : '#b45309'};margin-bottom:5px;">
+                    Bildirilen Gerekçeler:
+                  </div>
+                  <ul style="margin:0 0 8px 18px;padding:0;font-size:0.83rem;color:var(--slate-800);line-height:1.5;">
+                    ${reasonsList.map(r => `<li style="margin-bottom:3px;">${this.escapeHtml(r)}</li>`).join('')}
+                  </ul>
+
+                  ${a.customNote ? `
+                    <div style="margin-top:8px;padding:9px 11px;border-radius:10px;background:rgba(15,23,42,0.05);border-left:3px solid ${isRem ? '#e11d48' : '#d97706'};font-size:0.82rem;color:var(--slate-700);">
+                      <strong>Yönetici Notu:</strong> ${this.escapeHtml(a.customNote)}
+                    </div>
+                  ` : ''}
+
+                  ${dtStr ? `<div style="margin-top:8px;font-size:0.71rem;color:var(--slate-500);text-align:right;">🕒 ${this.escapeHtml(dtStr)}</div>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <p style="font-size:0.78rem;color:var(--slate-500);margin-bottom:16px;">
+            ${hasRemoved
+              ? 'Belirtilen eksiklikleri giderdikten sonra ilanınızı düzenleyerek yeniden yönetici moderasyon onayına gönderebilirsiniz.'
+              : 'Benzer düşük puanlı şikayetlerin tekrarlanması halinde ilanınız sistem tarafından otomatik olarak yayından kaldırılacaktır.'}
+          </p>
+
+          <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--slate-200);">
+            ${primaryListingId > 0 ? `
+              <button type="button" class="btn btn-outline" onclick="app.acknowledgeAndEditAlertListing(${primaryListingId}, ${JSON.stringify(alertIds).replace(/"/g, '&quot;')})">
+                ✏️ İlanı Düzenle
+              </button>
+            ` : ''}
+            <button type="button" class="btn btn-primary" style="background:${accent};border-color:${accent};" onclick="app.acknowledgeHostAlerts(${JSON.stringify(alertIds).replace(/"/g, '&quot;')})">
+              ✓ Okudum, Anladım
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  },
+
+  async acknowledgeHostAlerts(alertIds = []) {
+    try {
+      const res = await this.api('/api/users/me/alerts/acknowledge', {
+        method: 'POST',
+        body: JSON.stringify({ alertIds })
+      });
+      if (res && res.user) {
+        this.state.user = res.user;
+      } else if (this.state.user && Array.isArray(this.state.user.hostAlerts)) {
+        const setIds = new Set(alertIds);
+        this.state.user.hostAlerts = this.state.user.hostAlerts.map(a => (!alertIds.length || setIds.has(a.id)) ? { ...a, acknowledged: true } : a);
+      }
+    } catch (_) {
+      if (this.state.user && Array.isArray(this.state.user.hostAlerts)) {
+        this.state.user.hostAlerts = this.state.user.hostAlerts.map(a => ({ ...a, acknowledged: true }));
+      }
+    }
+    this.closeModal();
+  },
+
+  async acknowledgeAndEditAlertListing(listingId, alertIds = []) {
+    await this.acknowledgeHostAlerts(alertIds);
+    if (this.state.user && this.state.user.role !== 'host' && typeof this.switchUserRole === 'function') {
+      await this.switchUserRole('host', { silent: true });
+    }
+    this.navigate('wizard', listingId);
   },
 
   bindExternalSyncEvents() {
@@ -314,12 +445,16 @@ Object.assign(app, {
       if (modal && modal.innerHTML.trim() !== '') return;
       this._isExternalSyncing = true;
       try {
+        if (this.state.token) {
+          await this.fetchMe();
+        }
         await this.refreshAllData();
         if (this.state.currentView === 'listing-detail' && this.state.selectedListing) {
           await this.openListingDetail(this.state.selectedListing.id);
         } else {
           this.renderAll();
         }
+        this.checkAndShowHostAlerts();
       } catch (_) {
       } finally {
         this._isExternalSyncing = false;

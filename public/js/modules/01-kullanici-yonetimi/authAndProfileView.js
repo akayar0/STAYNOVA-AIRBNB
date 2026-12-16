@@ -469,6 +469,11 @@ Object.assign(app, {
       } catch (refreshErr) {
         console.warn('Veri güncelleme uyarısı:', refreshErr);
       }
+
+      // Ev sahibine gönderilmiş okunmamış ihtar veya ilan kaldırma uyarısı varsa giriş sonrası ekranda göster
+      if (typeof this.checkAndShowHostAlerts === 'function') {
+        setTimeout(() => this.checkAndShowHostAlerts(), 760);
+      }
     } catch (err) {
       const errData = err.data || {};
       const msg = err.message || 'Giriş yapılamadı.';

@@ -78,6 +78,16 @@ const userController = {
     const body = await parseBody(req);
     const result = userService.changeAccountStatus(authUser, body);
     sendJson(res, result.status, result.data);
+  },
+
+  async acknowledgeHostAlerts(req, res) {
+    const authUser = getAuthUser(req);
+    if (!authUser) {
+      return sendJson(res, 401, { error: 'Yetkisiz erişim.' });
+    }
+    const body = await parseBody(req);
+    const result = userService.acknowledgeHostAlerts(authUser, body);
+    sendJson(res, result.status, result.data);
   }
 };
 

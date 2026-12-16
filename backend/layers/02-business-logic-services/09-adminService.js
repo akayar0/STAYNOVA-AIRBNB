@@ -24,12 +24,32 @@ const adminService = {
       .reduce((sum, r) => sum + r.serviceFee + (r.accommodationTotal + r.cleaningFee - r.hostNetPayout), 0);
 
     const monthlyAnalytics = [
-      { month: 'May 2026', revenue: 48500, reservations: 4, newUsers: 18 },
-      { month: 'Haz 2026', revenue: 84200, reservations: 7, newUsers: 29 },
-      { month: 'Tem 2026', revenue: 142000, reservations: 11, newUsers: 44 },
-      { month: 'Ağu 2026', revenue: 168500, reservations: 14, newUsers: 56 },
-      { month: 'Eyl 2026', revenue: 112400, reservations: 9, newUsers: 38 },
-      { month: 'Eki 2026', revenue: totalRevenue, reservations: reservations.length, newUsers: 64 }
+      // 2025 Yılı (En eski kurulum döneminden itibaren)
+      { ym: '2025-01', year: 2025, monthNum: 1, month: 'Oca 2025', revenue: 18400, reservations: 2, newUsers: 9 },
+      { ym: '2025-02', year: 2025, monthNum: 2, month: 'Şub 2025', revenue: 21900, reservations: 2, newUsers: 11 },
+      { ym: '2025-03', year: 2025, monthNum: 3, month: 'Mar 2025', revenue: 27600, reservations: 3, newUsers: 14 },
+      { ym: '2025-04', year: 2025, monthNum: 4, month: 'Nis 2025', revenue: 34200, reservations: 3, newUsers: 16 },
+      { ym: '2025-05', year: 2025, monthNum: 5, month: 'May 2025', revenue: 43800, reservations: 4, newUsers: 19 },
+      { ym: '2025-06', year: 2025, monthNum: 6, month: 'Haz 2025', revenue: 69500, reservations: 6, newUsers: 24 },
+      { ym: '2025-07', year: 2025, monthNum: 7, month: 'Tem 2025', revenue: 108400, reservations: 9, newUsers: 33 },
+      { ym: '2025-08', year: 2025, monthNum: 8, month: 'Ağu 2025', revenue: 124600, reservations: 11, newUsers: 39 },
+      { ym: '2025-09', year: 2025, monthNum: 9, month: 'Eyl 2025', revenue: 81300, reservations: 7, newUsers: 26 },
+      { ym: '2025-10', year: 2025, monthNum: 10, month: 'Eki 2025', revenue: 64900, reservations: 6, newUsers: 22 },
+      { ym: '2025-11', year: 2025, monthNum: 11, month: 'Kas 2025', revenue: 52100, reservations: 5, newUsers: 18 },
+      { ym: '2025-12', year: 2025, monthNum: 12, month: 'Ara 2025', revenue: 74800, reservations: 6, newUsers: 27 },
+      // 2026 Yılı (Güncel döneme kadar)
+      { ym: '2026-01', year: 2026, monthNum: 1, month: 'Oca 2026', revenue: 41200, reservations: 4, newUsers: 17 },
+      { ym: '2026-02', year: 2026, monthNum: 2, month: 'Şub 2026', revenue: 39800, reservations: 3, newUsers: 15 },
+      { ym: '2026-03', year: 2026, monthNum: 3, month: 'Mar 2026', revenue: 46500, reservations: 4, newUsers: 20 },
+      { ym: '2026-04', year: 2026, monthNum: 4, month: 'Nis 2026', revenue: 54900, reservations: 5, newUsers: 23 },
+      { ym: '2026-05', year: 2026, monthNum: 5, month: 'May 2026', revenue: 68500, reservations: 6, newUsers: 25 },
+      { ym: '2026-06', year: 2026, monthNum: 6, month: 'Haz 2026', revenue: 94200, reservations: 8, newUsers: 32 },
+      { ym: '2026-07', year: 2026, monthNum: 7, month: 'Tem 2026', revenue: 142000, reservations: 11, newUsers: 44 },
+      { ym: '2026-08', year: 2026, monthNum: 8, month: 'Ağu 2026', revenue: 168500, reservations: 14, newUsers: 56 },
+      { ym: '2026-09', year: 2026, monthNum: 9, month: 'Eyl 2026', revenue: 112400, reservations: 9, newUsers: 38 },
+      { ym: '2026-10', year: 2026, monthNum: 10, month: 'Eki 2026', revenue: 126800, reservations: 10, newUsers: 47 },
+      { ym: '2026-11', year: 2026, monthNum: 11, month: 'Kas 2026', revenue: 138900, reservations: 11, newUsers: 53 },
+      { ym: '2026-12', year: 2026, monthNum: 12, month: 'Ara 2026', revenue: totalRevenue, reservations: reservations.length, newUsers: 64 }
     ];
 
     return {
@@ -99,6 +119,21 @@ const adminService = {
   moderateListingByAdmin(listingId, body) {
     const { status, moderationNote } = body;
     adminRepository.moderateListing(listingId, { status, moderationNote });
+    if (status === 'rejected') {
+      const { db } = require('../../db');
+      const l = db.prepare('SELECT id, host_id, title FROM listings WHERE id = ?').get(Number(listingId));
+      if (l && l.host_id) {
+        reviewService.pushHostAlert(l.host_id, {
+          listingId: l.id,
+          listingTitle: l.title,
+          action: 'removed',
+          warningNumber: 1,
+          reasons: moderationNote ? [String(moderationNote)] : ['İlan yönetici moderasyonundan geçemedi / yayından kaldırıldı.'],
+          customNote: '',
+          summary: String(moderationNote || 'İlanınız yayından kaldırıldı.')
+        });
+      }
+    }
     return {
       status: 200,
       data: { message: `İlan moderasyon durumu (${status}) olarak güncellendi.` }
@@ -139,6 +174,10 @@ const adminService = {
         qualityAction: res
       }
     };
+  },
+
+  executeListingQualityAction(listingId, body) {
+    return reviewService.executeAdminListingQualityAction(listingId, body || {});
   }
 };
 

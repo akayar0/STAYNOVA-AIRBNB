@@ -137,8 +137,9 @@ Object.assign(app, {
     if (!l) return `<div class="panel-card">İlan yükleniyor...</div>`;
 
     const isFav = this.state.favoriteIds.includes(l.id);
-    const photos = l.photos && l.photos.length > 0 ? l.photos : [{ url: l.coverPhoto, caption: l.title }];
-    const sidePhotos = photos.slice(1, 3);
+    const photos = this.getOrderedListingPhotos(l);
+    const heroPhotos = photos.slice(0, Math.min(3, photos.length));
+    const extraPhotoCount = Math.max(0, photos.length - heroPhotos.length);
     const d = this.state.bookingDraft;
     const calc = d.calcResult;
     const policy = POLICY_META[l.cancellationPolicy] || POLICY_META.esnek;
@@ -200,15 +201,41 @@ Object.assign(app, {
         </div>
       </div>
 
-      <div class="gallery-grid">
-        <div class="gallery-main">
-          <img src="${this.escapeHtml(photos[0].url)}" alt="${this.escapeHtml(photos[0].caption || l.title)}" />
-        </div>
-        <div class="gallery-side">
-          ${sidePhotos.map(p => `<img src="${this.escapeHtml(p.url)}" alt="${this.escapeHtml(p.caption || l.title)}" />`).join('')}
-          ${sidePhotos.length === 0 ? `<img src="${this.escapeHtml(photos[0].url)}" alt="" />` : ''}
-        </div>
+      ${(() => {
+        const ratios = heroPhotos.map(p => (p.width && p.height) ? Math.max(0.45, Math.min(2.6, Number(p.width) / Number(p.height))) : 1.35);
+        const sumRatio = ratios.reduce((a, b) => a + b, 0);
+        const maxRowH = heroPhotos.length === 1 ? 440 : 430;
+        const gapTotal = Math.max(0, heroPhotos.length - 1) * 12;
+        const maxGridW = Math.round(maxRowH * sumRatio + gapTotal);
+        return `
+      <div class="gallery-grid ${heroPhotos.length === 1 ? 'gallery-single' : 'gallery-row-multi'}"
+           id="detailGalleryGrid"
+           style="max-width:${maxGridW}px;">
+        ${heroPhotos.map((p, idx) => {
+          const r = ratios[idx];
+          const isLastHero = idx === heroPhotos.length - 1;
+          return `
+            <div class="gallery-tile ${idx === 0 ? 'gallery-main' : ''}"
+                 style="flex:${r.toFixed(4)} 1 0%;aspect-ratio:${r.toFixed(4)};"
+                 onclick="app.openListingPhotoLightbox(${idx}, 'slide')">
+              <img src="${this.escapeHtml(p.url)}"
+                   alt="${this.escapeHtml(p.caption || l.title)}"
+                   onload="app.syncDetailGalleryTileRatio(this)" />
+              ${isLastHero && extraPhotoCount > 0 ? `
+                <button type="button"
+                        class="gallery-more-corner-btn"
+                        onclick="event.stopPropagation(); app.openListingPhotoLightbox(0, 'grid')"
+                        title="Tüm ${photos.length} fotoğrafı görüntüle">
+                  <span>📷</span>
+                  <span>+${extraPhotoCount} görsel</span>
+                </button>
+              ` : ''}
+            </div>
+          `;
+        }).join('')}
       </div>
+        `;
+      })()}
 
       <div class="detail-layout">
         <div>
@@ -1338,6 +1365,187 @@ Object.assign(app, {
     if (iyzicoRefundOk) {
       this.toast(`🛡️ iyzico Sandbox üzerinde iptal/iade onaylandı (Payment ID: #${iyzicoPid})`, 'success');
     }
+  },
+
+  // ============================================================================
+  // TÜM İLAN FOTOĞRAFLARI SIRALAMA, DOĞAL ORAN HESAPLAMA & TAM EKRAN LİGHTBOX
+  // ============================================================================
+  syncDetailGalleryTileRatio(imgEl) {
+    if (!imgEl || !imgEl.naturalWidth || !imgEl.naturalHeight) return;
+    const tile = imgEl.closest('.gallery-tile');
+    const grid = imgEl.closest('.gallery-grid');
+    if (!tile || !grid) return;
+
+    const ratio = Math.max(0.45, Math.min(2.6, imgEl.naturalWidth / imgEl.naturalHeight));
+    tile.dataset.natRatio = String(ratio);
+    tile.style.flex = `${ratio.toFixed(4)} 1 0%`;
+    tile.style.aspectRatio = ratio.toFixed(4);
+
+    const tiles = Array.from(grid.querySelectorAll('.gallery-tile'));
+    const sumRatio = tiles.reduce((acc, t) => {
+      const r = Number(t.dataset.natRatio);
+      if (Number.isFinite(r) && r > 0) return acc + r;
+      const ar = Number(t.style.aspectRatio);
+      return acc + (Number.isFinite(ar) && ar > 0 ? ar : 1.5);
+    }, 0);
+    const maxRowH = tiles.length === 1 ? 440 : 430;
+    const gapTotal = Math.max(0, tiles.length - 1) * 12;
+    grid.style.maxWidth = `${Math.round(maxRowH * sumRatio + gapTotal)}px`;
+  },
+
+  getOrderedListingPhotos(listing) {
+    const raw = (listing && Array.isArray(listing.photos) && listing.photos.length > 0)
+      ? listing.photos.filter(p => p && p.url)
+      : [{ url: (listing && listing.coverPhoto) || '', caption: (listing && listing.title) || 'Mülk Fotoğrafı', isCover: true }];
+    if (!raw.length) return [];
+    const coverIdx = raw.findIndex(p => p.isCover);
+    if (coverIdx > 0) {
+      return [raw[coverIdx], ...raw.slice(0, coverIdx), ...raw.slice(coverIdx + 1)];
+    }
+    return raw;
+  },
+
+  lightboxState: null,
+
+  openListingPhotoLightbox(startIndex = 0, mode = 'slide') {
+    const l = this.state.selectedListing;
+    if (!l) return;
+    const photos = this.getOrderedListingPhotos(l);
+    if (!photos.length) return;
+
+    const safeIdx = ((Number(startIndex) || 0) % photos.length + photos.length) % photos.length;
+    this.lightboxState = {
+      photos,
+      index: safeIdx,
+      mode: mode === 'grid' ? 'grid' : 'slide',
+      listingTitle: l.title || 'Mülk Fotoğrafları'
+    };
+
+    if (!this._lightboxKeyHandler) {
+      this._lightboxKeyHandler = (e) => {
+        if (!this.lightboxState) return;
+        if (e.key === 'Escape') this.closeListingPhotoLightbox();
+        else if (this.lightboxState.mode === 'slide' && e.key === 'ArrowRight') this.navigateListingPhotoLightbox(1);
+        else if (this.lightboxState.mode === 'slide' && e.key === 'ArrowLeft') this.navigateListingPhotoLightbox(-1);
+      };
+      window.addEventListener('keydown', this._lightboxKeyHandler);
+    }
+
+    this.renderListingPhotoLightbox();
+  },
+
+  setListingLightboxMode(mode) {
+    if (!this.lightboxState) return;
+    this.lightboxState.mode = mode === 'grid' ? 'grid' : 'slide';
+    this.renderListingPhotoLightbox();
+  },
+
+  navigateListingPhotoLightbox(delta) {
+    const lb = this.lightboxState;
+    if (!lb || !lb.photos.length) return;
+    lb.mode = 'slide';
+    lb.index = (lb.index + delta + lb.photos.length) % lb.photos.length;
+    this.renderListingPhotoLightbox();
+  },
+
+  selectListingPhotoLightbox(idx) {
+    const lb = this.lightboxState;
+    if (!lb || !lb.photos.length) return;
+    const n = Number(idx);
+    if (!Number.isFinite(n) || n < 0 || n >= lb.photos.length) return;
+    lb.index = n;
+    lb.mode = 'slide';
+    this.renderListingPhotoLightbox();
+  },
+
+  closeListingPhotoLightbox() {
+    this.lightboxState = null;
+    if (this._lightboxKeyHandler) {
+      window.removeEventListener('keydown', this._lightboxKeyHandler);
+      this._lightboxKeyHandler = null;
+    }
+    this.closeModal();
+  },
+
+  renderListingPhotoLightbox() {
+    const lb = this.lightboxState;
+    const modal = document.getElementById('modalContainer');
+    if (!lb || !modal) return;
+
+    const p = lb.photos[lb.index] || lb.photos[0];
+    const total = lb.photos.length;
+    const dimText = (p.width && p.height) ? `📐 ${p.width}×${p.height} px` : '';
+    const isGrid = lb.mode === 'grid';
+
+    modal.innerHTML = `
+      <div class="photo-lightbox-backdrop" onclick="if(event.target===this) app.closeListingPhotoLightbox()">
+        <div class="photo-lightbox-top">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            <span class="photo-lightbox-counter">${isGrid ? `${total} Fotoğraf` : `${lb.index + 1} / ${total}`}</span>
+            <div style="min-width:0;">
+              <div style="font-weight:800;font-size:0.96rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                ${this.escapeHtml(isGrid ? `${lb.listingTitle} — Tüm Fotoğraflar` : (p.caption || lb.listingTitle))}
+              </div>
+              <div style="font-size:0.74rem;color:#94a3b8;">
+                ${isGrid
+                  ? 'Büyütmek için herhangi bir fotoğrafın üzerine tıklayın'
+                  : `${this.escapeHtml(lb.listingTitle)}${dimText ? ` • ${dimText}` : ''}${p.isCover ? ' • ★ Vitrin Görseli' : ''}`
+                }
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+            ${total > 1 ? `
+              <button type="button" class="photo-lightbox-mode-btn" onclick="event.stopPropagation(); app.setListingLightboxMode('${isGrid ? 'slide' : 'grid'}')">
+                ${isGrid ? '🔍 Slayt Görünümü' : `⊞ Tüm Fotoğraflar (${total})`}
+              </button>
+            ` : ''}
+            <button type="button" class="photo-lightbox-close" onclick="app.closeListingPhotoLightbox()" title="Kapat (ESC)">✕ Kapat</button>
+          </div>
+        </div>
+
+        ${isGrid ? `
+          <div class="photo-lightbox-grid-body" onclick="event.stopPropagation()">
+            <div class="photo-lightbox-grid">
+              ${lb.photos.map((item, i) => `
+                <button type="button" class="photo-lightbox-grid-card" onclick="app.selectListingPhotoLightbox(${i})">
+                  <div class="photo-lightbox-grid-img-wrap">
+                    <img src="${this.escapeHtml(item.url)}" alt="${this.escapeHtml(item.caption || '')}" loading="lazy" />
+                    <span class="photo-lightbox-grid-num">${i + 1} / ${total}</span>
+                    ${item.isCover ? `<span class="photo-lightbox-grid-cover">★ Vitrin</span>` : ''}
+                  </div>
+                  <div class="photo-lightbox-grid-cap">${this.escapeHtml(item.caption || `Fotoğraf ${i + 1}`)}</div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        ` : `
+          <div class="photo-lightbox-stage">
+            ${total > 1 ? `
+              <button type="button" class="photo-lightbox-arrow prev" onclick="event.stopPropagation(); app.navigateListingPhotoLightbox(-1)" aria-label="Önceki fotoğraf">‹</button>
+            ` : ''}
+            <img src="${this.escapeHtml(p.url)}" alt="${this.escapeHtml(p.caption || lb.listingTitle)}" class="photo-lightbox-main-img" />
+            ${total > 1 ? `
+              <button type="button" class="photo-lightbox-arrow next" onclick="event.stopPropagation(); app.navigateListingPhotoLightbox(1)" aria-label="Sonraki fotoğraf">›</button>
+            ` : ''}
+          </div>
+
+          ${total > 1 ? `
+            <div class="photo-lightbox-filmstrip">
+              ${lb.photos.map((item, i) => `
+                <button type="button"
+                        class="photo-lightbox-thumb ${i === lb.index ? 'active' : ''}"
+                        onclick="event.stopPropagation(); app.selectListingPhotoLightbox(${i})"
+                        title="${this.escapeHtml(item.caption || `Fotoğraf ${i + 1}`)}">
+                  <img src="${this.escapeHtml(item.url)}" alt="${this.escapeHtml(item.caption || '')}" />
+                  <span class="photo-lightbox-thumb-num">${i + 1}</span>
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+        `}
+      </div>
+    `;
   }
 });
 

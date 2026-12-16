@@ -49,6 +49,16 @@ const adminController = {
     }
     const result = adminService.triggerListingQualityEnforcement(listingId);
     sendJson(res, result.status, result.data);
+  },
+
+  async executeListingQualityAction(req, res, listingId) {
+    const authUser = getAuthUser(req);
+    if (!authUser || authUser.role !== 'admin') {
+      return sendJson(res, 403, { error: 'Yetkisiz erişim.' });
+    }
+    const body = await parseBody(req);
+    const result = adminService.executeListingQualityAction(listingId, body);
+    sendJson(res, result.status, result.data);
   }
 };
 

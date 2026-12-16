@@ -2,6 +2,16 @@
 Object.assign(app, {
   wizardOpenPopover: null, // 'city' | 'district' | null
   wizardCityFilterText: '',
+  photoEditorState: null,
+
+  getPhotoInlineStyle(photo, defaultFit = 'cover') {
+    const dm = (photo && photo.displayMeta) || {};
+    const fit = dm.fitMode === 'contain' ? 'contain' : defaultFit;
+    const posX = dm.posX !== undefined ? dm.posX : 50;
+    const posY = dm.posY !== undefined ? dm.posY : 50;
+    const bg = fit === 'contain' ? (dm.bgColor && dm.bgColor !== 'blur' ? `background:${dm.bgColor};` : 'background:#0f172a;') : '';
+    return `object-fit:${fit};object-position:${posX}% ${posY}%;${bg}`;
+  },
   wizardDistrictFilterText: '',
 
   openWizardPopover(type, event) {
@@ -577,7 +587,7 @@ Object.assign(app, {
         <!-- Önizleme Kartı Görsel Alanı -->
         <div style="position:relative;height:175px;border-radius:14px;overflow:hidden;background:var(--slate-100);margin-bottom:14px;border:1px solid var(--slate-200);">
           ${coverPhotoObj ? `
-            <img src="${this.escapeHtml(coverPhotoObj.url)}" style="width:100%;height:100%;object-fit:cover;" />
+            <img src="${this.escapeHtml(coverPhotoObj.url)}" style="width:100%;height:100%;${this.getPhotoInlineStyle(coverPhotoObj)}" />
           ` : `
             <div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--slate-400);padding:16px;text-align:center;">
               <div style="font-size:1.8rem;margin-bottom:4px;">📷</div>
@@ -1007,7 +1017,7 @@ Object.assign(app, {
             </div>
 
             <!-- ALTERNATİF: URL İLE FOTOĞRAF EKLEME ALANI -->
-            <div style="background:#fff;border:1px solid var(--slate-200);border-radius:14px;padding:12px 14px;margin-bottom:18px;">
+            <div style="background:#fff;border:1px solid var(--slate-200);border-radius:14px;padding:12px 14px;margin-bottom:16px;">
               <div style="font-size:0.78rem;font-weight:700;color:var(--slate-600);margin-bottom:8px;">
                 🔗 Veya Web Görsel Linki (URL) Ekleyin:
               </div>
@@ -1018,6 +1028,22 @@ Object.assign(app, {
               </div>
             </div>
 
+            ${(w.photos || []).length > 0 ? `
+              <div class="wizard-photo-batch-bar">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span style="font-weight:800;font-size:0.82rem;color:var(--slate-800);">📐 Toplam ${w.photos.length} Fotoğraf</span>
+                  <span style="font-size:0.75rem;color:var(--slate-500);">Her fotoğrafın boyutunu, kırpmasını ve konumunu <strong>✂️ Boyut / Kırp</strong> ile ayrı ayrı veya tümünü tek tıkla eşitleyebilirsiniz.</span>
+                </div>
+                ${w.photos.length > 1 ? `
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-outline btn-sm" style="font-size:0.74rem;" onclick="app.batchResizeWizardPhotos('16:9', 1100, 'cover')">⚡ Tümünü 16:9 Yap</button>
+                    <button type="button" class="btn btn-outline btn-sm" style="font-size:0.74rem;" onclick="app.batchResizeWizardPhotos('4:3', 1000, 'cover')">⚡ Tümünü 4:3 Yap</button>
+                    <button type="button" class="btn btn-outline btn-sm" style="font-size:0.74rem;" onclick="app.batchResizeWizardPhotos('16:9', 1100, 'contain')">📐 Tümünü Kesmeden Sığdır</button>
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+
             <div style="display:flex;flex-direction:column;gap:12px;">
               ${(w.photos || []).length === 0 ? `
                 <div style="padding:28px;border:2px dashed var(--slate-200);border-radius:14px;text-align:center;color:var(--slate-500);font-size:0.86rem;">
@@ -1025,24 +1051,35 @@ Object.assign(app, {
                 </div>
               ` : (w.photos || []).map((p, idx) => {
                 const isLocalPhoto = p.source === 'local' || String(p.url || '').startsWith('data:image/');
+                const dimBadge = (p.width && p.height) ? `${p.width}×${p.height} px` : '';
+                const ratioBadge = p.aspectRatio && p.aspectRatio !== 'original' ? p.aspectRatio : '';
+                const fitLabel = p.displayMeta && p.displayMeta.fitMode === 'contain' ? 'Tam Sığdır' : '';
                 return `
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px;border:1px solid var(--slate-200);border-radius:12px;background:${p.isCover ? 'var(--brand-soft)' : '#fff'};">
-                  <div style="display:flex;align-items:center;gap:12px;">
-                    <img src="${this.escapeHtml(p.url)}" style="width:92px;height:64px;border-radius:8px;object-fit:cover;" />
-                    <div>
-                      <div style="font-weight:800;font-size:0.9rem;">
-                        #${idx + 1} — ${this.escapeHtml(p.caption || 'Mülk Fotoğrafı')}
-                        ${p.isCover ? `<span class="status-pill active" style="margin-left:6px;">★ Vitrin Görseli</span>` : ''}
-                        ${isLocalPhoto ? `<span class="status-pill pending" style="margin-left:6px;font-size:0.68rem;">📁 Yerel</span>` : ''}
+                <div class="wizard-photo-row" style="background:${p.isCover ? 'var(--brand-soft)' : '#fff'};">
+                  <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1;">
+                    <div class="wizard-photo-thumb-wrap" onclick="app.openWizardPhotoEditor(${idx})" title="Boyut ve kırpmayı düzenlemek için tıklayın">
+                      <img src="${this.escapeHtml(p.url)}" style="width:100%;height:100%;${this.getPhotoInlineStyle(p)}" />
+                      <span class="wizard-photo-thumb-edit-tag">✂️</span>
+                    </div>
+                    <div style="min-width:0;flex:1;">
+                      <div style="font-weight:800;font-size:0.9rem;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                        <span>#${idx + 1} — ${this.escapeHtml(p.caption || 'Mülk Fotoğrafı')}</span>
+                        ${p.isCover ? `<span class="status-pill active" style="font-size:0.68rem;">★ Vitrin Görseli</span>` : ''}
+                        ${isLocalPhoto ? `<span class="status-pill pending" style="font-size:0.66rem;">📁 Yerel</span>` : ''}
+                        ${dimBadge ? `<span class="status-pill" style="font-size:0.66rem;background:var(--slate-100);color:var(--slate-700);">📐 ${dimBadge}${ratioBadge ? ` · ${ratioBadge}` : ''}</span>` : ''}
+                        ${fitLabel ? `<span class="status-pill" style="font-size:0.66rem;background:rgba(99,102,241,0.12);color:#4f46e5;">${fitLabel}</span>` : ''}
                       </div>
-                      <div style="font-size:0.75rem;color:var(--slate-500);max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${isLocalPhoto ? 'Cihazdan yüklenen yerel fotoğraf' : this.escapeHtml(p.url)}</div>
+                      <div style="font-size:0.75rem;color:var(--slate-500);max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px;">
+                        ${isLocalPhoto ? 'Cihazdan yüklenen fotoğraf (Düzenlemek için Boyut / Kırp tıklayın)' : this.escapeHtml(p.url)}
+                      </div>
                     </div>
                   </div>
-                  <div style="display:flex;gap:6px;">
-                    ${!p.isCover ? `<button class="btn btn-outline btn-sm" onclick="app.setWizardCoverPhoto(${idx})">★ Vitrin Yap</button>` : ''}
-                    <button class="btn btn-outline btn-sm" onclick="app.moveWizardPhoto(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑ Yukarı</button>
-                    <button class="btn btn-outline btn-sm" onclick="app.moveWizardPhoto(${idx}, 1)" ${idx === w.photos.length - 1 ? 'disabled' : ''}>↓ Aşağı</button>
-                    <button class="btn btn-danger btn-sm" onclick="app.removeWizardPhoto(${idx})">🗑️</button>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+                    <button type="button" class="btn btn-dark btn-sm" onclick="app.openWizardPhotoEditor(${idx})" title="Fotoğraf boyutu, oran, kırpma, yakınlaştırma ve döndürme ayarla">✂️ Boyut / Kırp</button>
+                    ${!p.isCover ? `<button type="button" class="btn btn-outline btn-sm" onclick="app.setWizardCoverPhoto(${idx})">★ Vitrin Yap</button>` : ''}
+                    <button type="button" class="btn btn-outline btn-sm" onclick="app.moveWizardPhoto(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="app.moveWizardPhoto(${idx}, 1)" ${idx === w.photos.length - 1 ? 'disabled' : ''}>↓</button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="app.removeWizardPhoto(${idx})">🗑️</button>
                   </div>
                 </div>
               `;
@@ -1243,7 +1280,7 @@ Object.assign(app, {
         reader.onload = (e) => {
           const img = new Image();
           img.onload = () => {
-            const maxDim = 1280;
+            const maxDim = 1150;
             let w = img.width, h = img.height;
             if (w > h && w > maxDim) {
               h = Math.round((h * maxDim) / w);
@@ -1257,7 +1294,7 @@ Object.assign(app, {
             canvas.height = h;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, w, h);
-            const compressedUrl = canvas.toDataURL('image/jpeg', 0.85);
+            const compressedUrl = canvas.toDataURL('image/jpeg', 0.82);
 
             const rawName = file.name ? file.name.replace(/\.[^/.]+$/, '').replace(/[_-]/g, ' ') : '';
             const caption = rawName ? (rawName.charAt(0).toUpperCase() + rawName.slice(1)) : `Fotoğraf ${photos.length + 1}`;
@@ -1265,8 +1302,12 @@ Object.assign(app, {
             resolve({
               id: `p_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
               url: compressedUrl,
+              originalUrl: compressedUrl,
               caption,
               source: 'local',
+              width: w,
+              height: h,
+              aspectRatio: 'original',
               isCover: photos.length === 0
             });
           };
@@ -1341,6 +1382,626 @@ Object.assign(app, {
     }
     this.updateWizardPreviewDom();
     this.renderAll();
+  },
+
+  // ============================================================================
+  // FOTOĞRAF BOYUT, KIRPMA, YAKINLAŞTIRMA, KONUM VE DÖNDÜRME DÜZENLEYİCİSİ
+  // ============================================================================
+  computePhotoOutputDimensions(imgW, imgH, cfg) {
+    const rot = ((Number(cfg.rotation || 0) % 360) + 360) % 360;
+    const srcW = (rot === 90 || rot === 270) ? Math.max(1, imgH) : Math.max(1, imgW);
+    const srcH = (rot === 90 || rot === 270) ? Math.max(1, imgW) : Math.max(1, imgH);
+    const ratioMap = {
+      '16:9': 16 / 9,
+      '4:3': 4 / 3,
+      '3:2': 3 / 2,
+      '1:1': 1,
+      '4:5': 4 / 5,
+      original: srcW / srcH
+    };
+    const ratio = ratioMap[cfg.aspectRatio] || (srcW / srcH);
+    let outW = Math.max(320, Math.min(1400, Math.round(Number(cfg.maxWidth) || 1100)));
+    let outH = Math.max(220, Math.round(outW / ratio));
+    if (outH > 1280) {
+      outW = Math.max(320, Math.round((outW * 1280) / outH));
+      outH = 1280;
+    }
+    return { outW, outH, srcW, srcH, ratio };
+  },
+
+  drawPhotoEditorCanvas(canvas, img, cfg, targetW, targetH) {
+    if (!canvas || !img) return;
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const rot = ((Number(cfg.rotation || 0) % 360) + 360) % 360;
+    const srcW = (rot === 90 || rot === 270) ? Math.max(1, img.naturalHeight || img.height) : Math.max(1, img.naturalWidth || img.width);
+    const srcH = (rot === 90 || rot === 270) ? Math.max(1, img.naturalWidth || img.width) : Math.max(1, img.naturalHeight || img.height);
+    const imgW = Math.max(1, img.naturalWidth || img.width);
+    const imgH = Math.max(1, img.naturalHeight || img.height);
+
+    ctx.clearRect(0, 0, targetW, targetH);
+
+    // Arka plan (Tam Sığdır modunda koyu, beyaz veya bulanık fotoğraf arka planı)
+    if (cfg.fitMode === 'contain' && cfg.bgColor === 'blur') {
+      ctx.save();
+      try { ctx.filter = 'blur(18px) brightness(0.62)'; } catch (_) {}
+      const bgScale = Math.max(targetW / srcW, targetH / srcH) * 1.12;
+      ctx.translate(targetW / 2, targetH / 2);
+      ctx.rotate((rot * Math.PI) / 180);
+      if (cfg.flipH) ctx.scale(-1, 1);
+      ctx.drawImage(img, (-imgW * bgScale) / 2, (-imgH * bgScale) / 2, imgW * bgScale, imgH * bgScale);
+      ctx.restore();
+      ctx.filter = 'none';
+    } else {
+      ctx.fillStyle = (cfg.fitMode === 'contain' && cfg.bgColor && cfg.bgColor !== 'blur') ? cfg.bgColor : '#0f172a';
+      ctx.fillRect(0, 0, targetW, targetH);
+    }
+
+    const baseScale = cfg.fitMode === 'contain'
+      ? Math.min(targetW / srcW, targetH / srcH)
+      : Math.max(targetW / srcW, targetH / srcH);
+    const zoomFactor = Math.max(50, Math.min(250, Number(cfg.zoom || 100))) / 100;
+    const scale = baseScale * zoomFactor;
+    const drawW = srcW * scale;
+    const drawH = srcH * scale;
+
+    const maxPanX = Math.max(Math.abs(drawW - targetW) / 2, targetW * 0.28);
+    const maxPanY = Math.max(Math.abs(drawH - targetH) / 2, targetH * 0.28);
+    const tx = targetW / 2 + ((Number(cfg.offsetX || 0) / 100) * maxPanX);
+    const ty = targetH / 2 + ((Number(cfg.offsetY || 0) / 100) * maxPanY);
+
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.translate(tx, ty);
+    ctx.rotate((rot * Math.PI) / 180);
+    if (cfg.flipH) ctx.scale(-1, 1);
+    ctx.drawImage(img, (-imgW * scale) / 2, (-imgH * scale) / 2, imgW * scale, imgH * scale);
+    ctx.restore();
+  },
+
+  loadEditorImage(url) {
+    return new Promise((resolve) => {
+      const tryLoad = (useCors) => {
+        const img = new Image();
+        if (useCors && !String(url || '').startsWith('data:')) {
+          img.crossOrigin = 'anonymous';
+        }
+        img.onload = () => resolve({ img, corsOk: useCors || String(url || '').startsWith('data:') });
+        img.onerror = () => {
+          if (useCors) tryLoad(false);
+          else resolve({ img: null, corsOk: false });
+        };
+        img.src = url;
+      };
+      tryLoad(true);
+    });
+  },
+
+  async openWizardPhotoEditor(index) {
+    const photos = (this.state.wizardData && this.state.wizardData.photos) || [];
+    const photo = photos[index];
+    if (!photo) return;
+
+    const sourceUrl = photo.originalUrl || photo.url;
+    const savedCfg = photo.editorConfig || {};
+    this.photoEditorState = {
+      index,
+      sourceUrl,
+      img: null,
+      corsOk: true,
+      caption: photo.caption || '',
+      aspectRatio: savedCfg.aspectRatio || photo.aspectRatio || '16:9',
+      maxWidth: Number(savedCfg.maxWidth || photo.width || 1100),
+      fitMode: savedCfg.fitMode || (photo.displayMeta && photo.displayMeta.fitMode) || 'cover',
+      bgColor: savedCfg.bgColor || (photo.displayMeta && photo.displayMeta.bgColor) || 'blur',
+      zoom: Number(savedCfg.zoom || 100),
+      offsetX: Number(savedCfg.offsetX || 0),
+      offsetY: Number(savedCfg.offsetY || 0),
+      rotation: Number(savedCfg.rotation || 0),
+      flipH: Boolean(savedCfg.flipH),
+      quality: Number(savedCfg.quality || 82),
+      dragging: false,
+      dragStartX: 0,
+      dragStartY: 0,
+      dragOrigOffsetX: 0,
+      dragOrigOffsetY: 0
+    };
+
+    const modal = document.getElementById('modalContainer');
+    if (!modal) return;
+
+    const st = this.photoEditorState;
+    const ratios = [
+      { id: '16:9', label: '16:9 Geniş' },
+      { id: '4:3', label: '4:3 Standart' },
+      { id: '3:2', label: '3:2 Klasik' },
+      { id: '1:1', label: '1:1 Kare' },
+      { id: '4:5', label: '4:5 Dikey' },
+      { id: 'original', label: 'Orijinal' }
+    ];
+    const widthPresets = [
+      { w: 1200, label: 'Büyük (1200px)' },
+      { w: 960, label: 'Orta (960px)' },
+      { w: 720, label: 'Kompakt (720px)' }
+    ];
+
+    modal.innerHTML = `
+      <div class="modal-backdrop" onclick="if(event.target===this) app.closePhotoEditorModal()">
+        <div class="modal-box photo-editor-modal">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;">
+            <div>
+              <h2 style="font-size:1.18rem;font-weight:800;margin:0;">✂️ Fotoğraf Boyut, Kırpma ve Konum Düzenleyici</h2>
+              <div style="font-size:0.78rem;color:var(--slate-500);margin-top:2px;">
+                Fotoğraf #${index + 1} · Önizleme üzerinde sürükleyerek odak noktasını kaydırabilirsiniz.
+              </div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="app.closePhotoEditorModal()">✕ Kapat</button>
+          </div>
+
+          <div class="photo-editor-grid">
+            <!-- SOL: CANLI ÖNİZLEME SAHNESİ -->
+            <div class="photo-editor-stage-panel">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+                <span id="photoEditorDimBadge" class="status-pill active" style="font-size:0.74rem;">📐 Yükleniyor...</span>
+                <span style="font-size:0.72rem;color:var(--slate-500);font-weight:600;">🖱️ Sürükle: Kaydır • Tekerlek: Yakınlaştır</span>
+              </div>
+              <div class="photo-editor-canvas-frame" id="photoEditorCanvasFrame">
+                <canvas id="photoEditorCanvas" class="photo-editor-canvas"></canvas>
+                <div class="photo-editor-thirds-grid" aria-hidden="true"></div>
+              </div>
+              <div style="display:flex;justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="app.rotateWizardPhotoEditor(-90)">↺ 90° Sol</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="app.rotateWizardPhotoEditor(90)">↻ 90° Sağ</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="app.toggleFlipWizardPhotoEditor()">⇄ Yatay Çevir</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="app.resetWizardPhotoEditor()">🔄 Sıfırla</button>
+              </div>
+            </div>
+
+            <!-- SAĞ: BOYUT & KIRPMA KONTROLLERİ -->
+            <div class="photo-editor-controls">
+              <div class="photo-editor-ctrl-group">
+                <label class="photo-editor-label">📐 En-Boy Oranı (Çerçeve)</label>
+                <div class="photo-editor-chip-row" id="photoEditorRatioRow">
+                  ${ratios.map(r => `
+                    <button type="button"
+                            class="photo-editor-chip ${st.aspectRatio === r.id ? 'active' : ''}"
+                            data-ratio="${r.id}"
+                            onclick="app.updatePhotoEditorParam('aspectRatio', '${r.id}')">${r.label}</button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="photo-editor-ctrl-group">
+                <label class="photo-editor-label">🖼️ Sığdırma Modu</label>
+                <div class="photo-editor-chip-row">
+                  <button type="button"
+                          class="photo-editor-chip ${st.fitMode === 'cover' ? 'active' : ''}"
+                          data-fit="cover"
+                          onclick="app.updatePhotoEditorParam('fitMode', 'cover')">🖼️ Doldur (Kırp)</button>
+                  <button type="button"
+                          class="photo-editor-chip ${st.fitMode === 'contain' ? 'active' : ''}"
+                          data-fit="contain"
+                          onclick="app.updatePhotoEditorParam('fitMode', 'contain')">📐 Tam Sığdır (Kesmeden)</button>
+                </div>
+                <div id="photoEditorBgRow" style="display:${st.fitMode === 'contain' ? 'flex' : 'none'};gap:6px;margin-top:8px;align-items:center;flex-wrap:wrap;">
+                  <span style="font-size:0.72rem;color:var(--slate-500);font-weight:700;">Kenar Arka Planı:</span>
+                  <button type="button" class="photo-editor-chip ${st.bgColor === 'blur' ? 'active' : ''}" data-bg="blur" onclick="app.updatePhotoEditorParam('bgColor', 'blur')">✨ Bulanık</button>
+                  <button type="button" class="photo-editor-chip ${st.bgColor === '#0f172a' ? 'active' : ''}" data-bg="#0f172a" onclick="app.updatePhotoEditorParam('bgColor', '#0f172a')">⬛ Koyu</button>
+                  <button type="button" class="photo-editor-chip ${st.bgColor === '#ffffff' ? 'active' : ''}" data-bg="#ffffff" onclick="app.updatePhotoEditorParam('bgColor', '#ffffff')">⬜ Beyaz</button>
+                </div>
+              </div>
+
+              <div class="photo-editor-ctrl-group">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <label class="photo-editor-label" style="margin:0;">📏 Çıktı Genişliği</label>
+                  <strong id="photoEditorWidthVal" style="font-size:0.8rem;color:var(--brand);">${st.maxWidth} px</strong>
+                </div>
+                <input type="range" id="photoEditorWidthRange" min="400" max="1400" step="20" value="${st.maxWidth}"
+                       style="width:100%;accent-color:var(--brand);margin:6px 0;"
+                       oninput="app.updatePhotoEditorParam('maxWidth', Number(this.value))" />
+                <div class="photo-editor-chip-row">
+                  ${widthPresets.map(wp => `
+                    <button type="button" class="photo-editor-chip ${st.maxWidth === wp.w ? 'active' : ''}" data-width="${wp.w}"
+                            onclick="app.updatePhotoEditorParam('maxWidth', ${wp.w})">${wp.label}</button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="photo-editor-ctrl-group">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <label class="photo-editor-label" style="margin:0;">🔍 Yakınlaştırma (Zoom)</label>
+                  <strong id="photoEditorZoomVal" style="font-size:0.8rem;color:var(--brand);">%${st.zoom}</strong>
+                </div>
+                <input type="range" id="photoEditorZoomRange" min="60" max="250" step="5" value="${st.zoom}"
+                       style="width:100%;accent-color:var(--brand);margin-top:5px;"
+                       oninput="app.updatePhotoEditorParam('zoom', Number(this.value))" />
+              </div>
+
+              <div class="photo-editor-ctrl-group" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:0.74rem;font-weight:700;color:var(--slate-600);">
+                    <span>↔ Yatay Konum</span>
+                    <span id="photoEditorOffXVal">${st.offsetX}%</span>
+                  </div>
+                  <input type="range" id="photoEditorOffXRange" min="-100" max="100" step="2" value="${st.offsetX}"
+                         style="width:100%;accent-color:var(--brand);margin-top:4px;"
+                         oninput="app.updatePhotoEditorParam('offsetX', Number(this.value))" />
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:0.74rem;font-weight:700;color:var(--slate-600);">
+                    <span>↕ Dikey Konum</span>
+                    <span id="photoEditorOffYVal">${st.offsetY}%</span>
+                  </div>
+                  <input type="range" id="photoEditorOffYRange" min="-100" max="100" step="2" value="${st.offsetY}"
+                         style="width:100%;accent-color:var(--brand);margin-top:4px;"
+                         oninput="app.updatePhotoEditorParam('offsetY', Number(this.value))" />
+                </div>
+              </div>
+
+              <div class="photo-editor-ctrl-group">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <label class="photo-editor-label" style="margin:0;">🗜️ Görüntü Kalitesi</label>
+                  <strong id="photoEditorQualVal" style="font-size:0.78rem;color:var(--slate-700);">%${st.quality}</strong>
+                </div>
+                <input type="range" id="photoEditorQualRange" min="60" max="95" step="5" value="${st.quality}"
+                       style="width:100%;accent-color:var(--brand);margin-top:4px;"
+                       oninput="app.updatePhotoEditorParam('quality', Number(this.value))" />
+              </div>
+
+              <div class="photo-editor-ctrl-group" style="margin-bottom:0;">
+                <label class="photo-editor-label">🏷️ Fotoğraf Başlığı / Açıklama</label>
+                <input type="text" id="photoEditorCaptionInput" class="form-control" style="padding:8px 11px;font-size:0.84rem;"
+                       value="${this.escapeHtml(st.caption)}"
+                       placeholder="Örn: Deniz Manzaralı Salon, Yatak Odası..."
+                       oninput="if(app.photoEditorState) app.photoEditorState.caption = this.value" />
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--slate-200);">
+            <div style="font-size:0.76rem;color:var(--slate-500);">
+              💡 Değişiklikler uygulandığında fotoğrafınız belirlediğiniz boyut ve kırpma ile kaydedilir.
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn btn-outline" onclick="app.closePhotoEditorModal()">Vazgeç</button>
+              <button type="button" class="btn btn-primary" onclick="app.applyWizardPhotoEdit()">✅ Boyut & Kırpmayı Uygula</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    this.bindPhotoEditorCanvasInteractions();
+    const loaded = await this.loadEditorImage(sourceUrl);
+    if (!this.photoEditorState || this.photoEditorState.index !== index) return;
+    this.photoEditorState.img = loaded.img;
+    this.photoEditorState.corsOk = loaded.corsOk;
+    if (!loaded.img) {
+      const badge = document.getElementById('photoEditorDimBadge');
+      if (badge) badge.textContent = '⚠️ Görsel yüklenemedi';
+      return;
+    }
+    this.refreshPhotoEditorPreview();
+  },
+
+  bindPhotoEditorCanvasInteractions() {
+    const canvas = document.getElementById('photoEditorCanvas');
+    if (!canvas || canvas.dataset.bound === '1') return;
+    canvas.dataset.bound = '1';
+
+    const getPos = (e) => {
+      if (e.touches && e.touches[0]) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      return { x: e.clientX, y: e.clientY };
+    };
+
+    const startDrag = (e) => {
+      const st = this.photoEditorState;
+      if (!st) return;
+      const p = getPos(e);
+      st.dragging = true;
+      st.dragStartX = p.x;
+      st.dragStartY = p.y;
+      st.dragOrigOffsetX = st.offsetX;
+      st.dragOrigOffsetY = st.offsetY;
+      canvas.style.cursor = 'grabbing';
+    };
+
+    const moveDrag = (e) => {
+      const st = this.photoEditorState;
+      if (!st || !st.dragging) return;
+      if (e.cancelable) e.preventDefault();
+      const p = getPos(e);
+      const rect = canvas.getBoundingClientRect();
+      const dxPct = ((p.x - st.dragStartX) / Math.max(120, rect.width)) * 220;
+      const dyPct = ((p.y - st.dragStartY) / Math.max(120, rect.height)) * 220;
+      st.offsetX = Math.max(-100, Math.min(100, Math.round(st.dragOrigOffsetX + dxPct)));
+      st.offsetY = Math.max(-100, Math.min(100, Math.round(st.dragOrigOffsetY + dyPct)));
+      const rx = document.getElementById('photoEditorOffXRange');
+      const ry = document.getElementById('photoEditorOffYRange');
+      const vx = document.getElementById('photoEditorOffXVal');
+      const vy = document.getElementById('photoEditorOffYVal');
+      if (rx) rx.value = st.offsetX;
+      if (ry) ry.value = st.offsetY;
+      if (vx) vx.textContent = `${st.offsetX}%`;
+      if (vy) vy.textContent = `${st.offsetY}%`;
+      this.refreshPhotoEditorPreview();
+    };
+
+    const endDrag = () => {
+      const st = this.photoEditorState;
+      if (st) st.dragging = false;
+      canvas.style.cursor = 'grab';
+    };
+
+    canvas.addEventListener('mousedown', startDrag);
+    window.addEventListener('mousemove', moveDrag);
+    window.addEventListener('mouseup', endDrag);
+    canvas.addEventListener('touchstart', startDrag, { passive: true });
+    canvas.addEventListener('touchmove', moveDrag, { passive: false });
+    canvas.addEventListener('touchend', endDrag);
+
+    canvas.addEventListener('wheel', (e) => {
+      const st = this.photoEditorState;
+      if (!st) return;
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 10 : -10;
+      const nextZoom = Math.max(60, Math.min(250, st.zoom + delta));
+      this.updatePhotoEditorParam('zoom', nextZoom);
+    }, { passive: false });
+
+    this._photoEditorCleanup = () => {
+      window.removeEventListener('mousemove', moveDrag);
+      window.removeEventListener('mouseup', endDrag);
+    };
+  },
+
+  closePhotoEditorModal() {
+    if (this._photoEditorCleanup) {
+      this._photoEditorCleanup();
+      this._photoEditorCleanup = null;
+    }
+    this.photoEditorState = null;
+    this.closeModal();
+  },
+
+  updatePhotoEditorParam(field, value) {
+    const st = this.photoEditorState;
+    if (!st) return;
+    st[field] = value;
+
+    if (field === 'aspectRatio') {
+      document.querySelectorAll('#photoEditorRatioRow [data-ratio]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.ratio === value);
+      });
+    } else if (field === 'fitMode') {
+      document.querySelectorAll('[data-fit]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.fit === value);
+      });
+      const bgRow = document.getElementById('photoEditorBgRow');
+      if (bgRow) bgRow.style.display = value === 'contain' ? 'flex' : 'none';
+    } else if (field === 'bgColor') {
+      document.querySelectorAll('[data-bg]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.bg === value);
+      });
+    } else if (field === 'maxWidth') {
+      const wRange = document.getElementById('photoEditorWidthRange');
+      const wVal = document.getElementById('photoEditorWidthVal');
+      if (wRange) wRange.value = value;
+      if (wVal) wVal.textContent = `${value} px`;
+      document.querySelectorAll('[data-width]').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.width) === Number(value));
+      });
+    } else if (field === 'zoom') {
+      const zRange = document.getElementById('photoEditorZoomRange');
+      const zVal = document.getElementById('photoEditorZoomVal');
+      if (zRange) zRange.value = value;
+      if (zVal) zVal.textContent = `%${value}`;
+    } else if (field === 'offsetX') {
+      const vx = document.getElementById('photoEditorOffXVal');
+      if (vx) vx.textContent = `${value}%`;
+    } else if (field === 'offsetY') {
+      const vy = document.getElementById('photoEditorOffYVal');
+      if (vy) vy.textContent = `${value}%`;
+    } else if (field === 'quality') {
+      const qVal = document.getElementById('photoEditorQualVal');
+      if (qVal) qVal.textContent = `%${value}`;
+    }
+
+    this.refreshPhotoEditorPreview();
+  },
+
+  rotateWizardPhotoEditor(deg) {
+    const st = this.photoEditorState;
+    if (!st) return;
+    st.rotation = ((st.rotation + deg) % 360 + 360) % 360;
+    this.refreshPhotoEditorPreview();
+  },
+
+  toggleFlipWizardPhotoEditor() {
+    const st = this.photoEditorState;
+    if (!st) return;
+    st.flipH = !st.flipH;
+    this.refreshPhotoEditorPreview();
+  },
+
+  resetWizardPhotoEditor() {
+    const st = this.photoEditorState;
+    if (!st) return;
+    st.aspectRatio = '16:9';
+    st.maxWidth = 1100;
+    st.fitMode = 'cover';
+    st.bgColor = 'blur';
+    st.zoom = 100;
+    st.offsetX = 0;
+    st.offsetY = 0;
+    st.rotation = 0;
+    st.flipH = false;
+    st.quality = 82;
+
+    const ids = [
+      ['photoEditorWidthRange', 1100],
+      ['photoEditorZoomRange', 100],
+      ['photoEditorOffXRange', 0],
+      ['photoEditorOffYRange', 0],
+      ['photoEditorQualRange', 82]
+    ];
+    ids.forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
+    const txtMap = [
+      ['photoEditorWidthVal', '1100 px'],
+      ['photoEditorZoomVal', '%100'],
+      ['photoEditorOffXVal', '0%'],
+      ['photoEditorOffYVal', '0%'],
+      ['photoEditorQualVal', '%82']
+    ];
+    txtMap.forEach(([id, t]) => { const el = document.getElementById(id); if (el) el.textContent = t; });
+    document.querySelectorAll('#photoEditorRatioRow [data-ratio]').forEach(b => b.classList.toggle('active', b.dataset.ratio === '16:9'));
+    document.querySelectorAll('[data-fit]').forEach(b => b.classList.toggle('active', b.dataset.fit === 'cover'));
+    document.querySelectorAll('[data-bg]').forEach(b => b.classList.toggle('active', b.dataset.bg === 'blur'));
+    document.querySelectorAll('[data-width]').forEach(b => b.classList.remove('active'));
+    const bgRow = document.getElementById('photoEditorBgRow');
+    if (bgRow) bgRow.style.display = 'none';
+    this.refreshPhotoEditorPreview();
+  },
+
+  refreshPhotoEditorPreview() {
+    const st = this.photoEditorState;
+    const canvas = document.getElementById('photoEditorCanvas');
+    if (!st || !st.img || !canvas) return;
+
+    const dims = this.computePhotoOutputDimensions(st.img.naturalWidth || st.img.width, st.img.naturalHeight || st.img.height, st);
+    // Önizleme canvas'ı keskin ama hızlı olsun (maks 680px genişlik / 400px yükseklik)
+    const maxPrevW = 680;
+    const maxPrevH = 390;
+    const prevScale = Math.min(maxPrevW / dims.outW, maxPrevH / dims.outH, 1);
+    const prevW = Math.max(180, Math.round(dims.outW * prevScale));
+    const prevH = Math.max(140, Math.round(dims.outH * prevScale));
+
+    this.drawPhotoEditorCanvas(canvas, st.img, st, prevW, prevH);
+
+    const badge = document.getElementById('photoEditorDimBadge');
+    if (badge) {
+      const approxKb = Math.max(18, Math.round((dims.outW * dims.outH * (st.quality / 100)) / 9200));
+      badge.textContent = `📐 Çıktı: ${dims.outW} × ${dims.outH} px · ${st.aspectRatio === 'original' ? 'Orijinal' : st.aspectRatio} · ~${approxKb} KB`;
+    }
+  },
+
+  applyWizardPhotoEdit() {
+    const st = this.photoEditorState;
+    const photos = (this.state.wizardData && this.state.wizardData.photos) || [];
+    if (!st || !photos[st.index]) return;
+    const photo = photos[st.index];
+    photo.caption = (st.caption || '').trim() || photo.caption || `Fotoğraf ${st.index + 1}`;
+
+    if (st.img) {
+      const dims = this.computePhotoOutputDimensions(st.img.naturalWidth || st.img.width, st.img.naturalHeight || st.img.height, st);
+      const outCanvas = document.createElement('canvas');
+      this.drawPhotoEditorCanvas(outCanvas, st.img, st, dims.outW, dims.outH);
+
+      let exportedUrl = null;
+      try {
+        exportedUrl = outCanvas.toDataURL('image/jpeg', Math.max(0.55, Math.min(0.95, Number(st.quality || 82) / 100)));
+      } catch (_) {
+        exportedUrl = null;
+      }
+
+      if (exportedUrl && exportedUrl.startsWith('data:image/')) {
+        if (!photo.originalUrl) photo.originalUrl = photo.url;
+        photo.url = exportedUrl;
+        photo.width = dims.outW;
+        photo.height = dims.outH;
+        photo.aspectRatio = st.aspectRatio;
+        photo.displayMeta = {
+          fitMode: 'cover',
+          posX: 50,
+          posY: 50,
+          bgColor: st.bgColor,
+          aspectRatio: st.aspectRatio
+        };
+      } else {
+        // Harici CORS kapalı görsellerde CSS kadraj ayarı olarak kaydet
+        photo.width = dims.outW;
+        photo.height = dims.outH;
+        photo.aspectRatio = st.aspectRatio;
+        photo.displayMeta = {
+          fitMode: st.fitMode,
+          posX: Math.max(0, Math.min(100, Math.round(50 - st.offsetX / 2))),
+          posY: Math.max(0, Math.min(100, Math.round(50 - st.offsetY / 2))),
+          bgColor: st.bgColor,
+          aspectRatio: st.aspectRatio
+        };
+      }
+
+      photo.editorConfig = {
+        aspectRatio: st.aspectRatio,
+        maxWidth: st.maxWidth,
+        fitMode: st.fitMode,
+        bgColor: st.bgColor,
+        zoom: st.zoom,
+        offsetX: st.offsetX,
+        offsetY: st.offsetY,
+        rotation: st.rotation,
+        flipH: st.flipH,
+        quality: st.quality
+      };
+    }
+
+    this.closePhotoEditorModal();
+    this.updateWizardPreviewDom();
+    this.renderAll();
+    this.toast(`Fotoğraf #${st.index + 1} boyut ve kırpma ayarları uygulandı (${photo.width || ''}×${photo.height || ''} px).`, 'success');
+  },
+
+  async batchResizeWizardPhotos(aspectRatio = '16:9', maxWidth = 1100, fitMode = 'cover') {
+    const photos = (this.state.wizardData && this.state.wizardData.photos) || [];
+    if (!photos.length) return;
+    let updated = 0;
+
+    for (const photo of photos) {
+      const src = photo.originalUrl || photo.url;
+      const loaded = await this.loadEditorImage(src);
+      if (!loaded.img) continue;
+      const cfg = {
+        aspectRatio,
+        maxWidth,
+        fitMode,
+        bgColor: 'blur',
+        zoom: 100,
+        offsetX: 0,
+        offsetY: 0,
+        rotation: 0,
+        flipH: false,
+        quality: 80
+      };
+      const dims = this.computePhotoOutputDimensions(loaded.img.naturalWidth || loaded.img.width, loaded.img.naturalHeight || loaded.img.height, cfg);
+      const canvas = document.createElement('canvas');
+      this.drawPhotoEditorCanvas(canvas, loaded.img, cfg, dims.outW, dims.outH);
+      try {
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.80);
+        if (dataUrl && dataUrl.startsWith('data:image/')) {
+          if (!photo.originalUrl) photo.originalUrl = photo.url;
+          photo.url = dataUrl;
+          photo.width = dims.outW;
+          photo.height = dims.outH;
+          photo.aspectRatio = aspectRatio;
+          photo.displayMeta = { fitMode: 'cover', posX: 50, posY: 50, bgColor: 'blur', aspectRatio };
+          photo.editorConfig = cfg;
+          updated++;
+        }
+      } catch (_) {
+        photo.aspectRatio = aspectRatio;
+        photo.displayMeta = { fitMode, posX: 50, posY: 50, bgColor: 'blur', aspectRatio };
+        updated++;
+      }
+    }
+
+    this.updateWizardPreviewDom();
+    this.renderAll();
+    const label = fitMode === 'contain' ? `${aspectRatio} kesmeden sığdır` : `${aspectRatio} (${maxWidth}px)`;
+    this.toast(`${updated} fotoğraf tek tıkla ${label} formatına eşitlendi!`, 'success');
   },
 
   handleWizardDiscountNoteSelect(val) {
@@ -1475,37 +2136,51 @@ Object.assign(app, {
       ];
     }
 
+    // Kayıt öncesi geçici originalUrl/editorConfig alanlarını temizle (depolama boyutunu hafif tut)
+    const sanitizedPhotos = (w.photos || []).map(p => ({
+      id: p.id || `p_${Date.now()}`,
+      url: p.url,
+      caption: p.caption || w.title || 'Mülk Fotoğrafı',
+      source: p.source,
+      isCover: Boolean(p.isCover),
+      width: p.width || undefined,
+      height: p.height || undefined,
+      aspectRatio: p.aspectRatio || undefined,
+      displayMeta: p.displayMeta || undefined
+    }));
+    const payloadToSave = { ...w, photos: sanitizedPhotos };
+
     // İl ve ilçe isimlerini 81 il veri setine göre standartlaştır (Örn: "malatya" -> "Malatya", "battalgazi" -> "Battalgazi")
-    const prov = typeof findProvinceObj === 'function' ? findProvinceObj(w.city) : null;
+    const prov = typeof findProvinceObj === 'function' ? findProvinceObj(payloadToSave.city) : null;
     if (prov) {
-      w.city = prov.city;
-      const matchedDist = prov.districts.find(d => trLower(d) === trLower(w.district));
+      payloadToSave.city = prov.city;
+      const matchedDist = prov.districts.find(d => trLower(d) === trLower(payloadToSave.district));
       if (matchedDist) {
-        w.district = matchedDist;
+        payloadToSave.district = matchedDist;
       }
     }
 
     try {
-      if (!w.id && this.state.user && this.state.user.id) {
-        w.hostId = this.state.user.id;
+      if (!payloadToSave.id && this.state.user && this.state.user.id) {
+        payloadToSave.hostId = this.state.user.id;
       }
-      if (w.id) {
-        if (w.status === 'rejected') {
-          w.status = 'pending_approval';
-          w.moderationNote = 'Ev sahibi tarafından düzenlendi, moderasyon onayı bekleniyor.';
+      if (payloadToSave.id) {
+        if (payloadToSave.status === 'rejected') {
+          payloadToSave.status = 'pending_approval';
+          payloadToSave.moderationNote = 'Ev sahibi tarafından düzenlendi, moderasyon onayı bekleniyor.';
         }
-        const res = await this.api(`/api/listings/${w.id}`, {
+        const res = await this.api(`/api/listings/${payloadToSave.id}`, {
           method: 'PUT',
-          body: JSON.stringify(w)
+          body: JSON.stringify(payloadToSave)
         });
         this.toast(res.message, 'success');
       } else {
-        w.status = 'pending_approval';
-        w.requireModeration = true;
-        w.moderationNote = 'Moderasyon onayı bekleniyor.';
+        payloadToSave.status = 'pending_approval';
+        payloadToSave.requireModeration = true;
+        payloadToSave.moderationNote = 'Moderasyon onayı bekleniyor.';
         const res = await this.api('/api/listings', {
           method: 'POST',
-          body: JSON.stringify(w)
+          body: JSON.stringify(payloadToSave)
         });
         this.toast(res.message || 'İlanınız moderasyon onayına gönderildi.', 'success');
       }

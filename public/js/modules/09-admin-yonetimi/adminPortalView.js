@@ -7,7 +7,10 @@ const adminApp = {
     adminData: null,
     activeSection: 'finance', // 'finance' | 'finance-detail' | 'users' | 'listings' | 'reservations' | 'reviews'
     financeDetailMetric: 'revenue', // 'revenue' | 'commission' | 'reservations' | 'newUsers'
-    financeDetailSelectedMonthIdx: null
+    financeDetailSelectedYm: null,
+    financeDatePreset: '6m', // '3m' | '6m' | '12m' | 'y2026' | 'y2025' | 'all' | 'custom'
+    financeDateFrom: '',
+    financeDateTo: ''
   },
 
   filters: {
@@ -121,15 +124,15 @@ const adminApp = {
           margin-bottom: 22px;
         }
         .admin-bar-chart-area {
-          display: grid;
-          grid-template-columns: repeat(6, 1fr);
-          gap: 12px;
-          align-items: end;
+          display: flex;
+          gap: 10px;
+          align-items: flex-end;
           height: 215px;
           padding: 18px 14px 14px;
           background: var(--slate-50);
           border: 1px solid var(--slate-200);
           border-radius: 14px;
+          overflow-x: auto;
         }
         .admin-bar-col {
           display: flex;
@@ -137,6 +140,8 @@ const adminApp = {
           align-items: center;
           height: 100%;
           justify-content: flex-end;
+          flex: 1 0 72px;
+          min-width: 72px;
         }
         .admin-bar-fill {
           width: 100%;
@@ -216,7 +221,230 @@ const adminApp = {
           align-items: flex-start;
           gap: 14px;
           flex-wrap: wrap;
+          margin-bottom: 16px;
+        }
+        .admin-date-filter-bar {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 14px;
+          flex-wrap: wrap;
+          padding: 14px 16px;
           margin-bottom: 20px;
+          border-radius: 16px;
+          background: var(--surface, #ffffff);
+          border: 1px solid var(--slate-200);
+          box-shadow: 0 8px 22px -12px rgba(15, 23, 42, 0.08);
+        }
+        .admin-period-pills {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+        .admin-period-pill {
+          border: 1px solid var(--slate-200);
+          background: var(--slate-50);
+          color: var(--slate-700);
+          padding: 6px 12px;
+          border-radius: 999px;
+          font-size: 0.77rem;
+          font-weight: 700;
+          cursor: pointer;
+          transition: all 0.16s ease;
+          font-family: inherit;
+        }
+        .admin-period-pill:hover {
+          border-color: var(--brand);
+          color: var(--brand);
+        }
+        .admin-period-pill.active {
+          background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+          color: #ffffff;
+          border-color: transparent;
+          box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
+        }
+        .admin-date-range-inputs {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex-wrap: wrap;
+        }
+        .admin-date-range-select {
+          padding: 6px 10px;
+          border-radius: 10px;
+          border: 1px solid var(--slate-300);
+          background: var(--slate-50);
+          color: var(--slate-900);
+          font-size: 0.79rem;
+          font-weight: 700;
+          font-family: inherit;
+          cursor: pointer;
+        }
+        html[data-theme="dark"] .admin-date-filter-bar {
+          background: #162032;
+          border-color: #334155;
+        }
+        html[data-theme="dark"] .admin-period-pill {
+          background: rgba(30, 41, 59, 0.85);
+          border-color: #334155;
+          color: #cbd5e1;
+        }
+        html[data-theme="dark"] .admin-period-pill.active {
+          background: linear-gradient(135deg, #ff385c 0%, #e11d48 100%);
+          color: #ffffff;
+        }
+        html[data-theme="dark"] .admin-date-range-select {
+          background: #0f172a;
+          border-color: #334155;
+          color: #f8fafc;
+        }
+        /* ÜST CANLI BİLDİRİM & YENİ GÜNCELLEME ŞERİDİ */
+        @keyframes adminLivePulse {
+          0%, 100% { box-shadow: 0 0 0 0 rgba(255, 56, 92, 0.55); transform: scale(1); }
+          50% { box-shadow: 0 0 0 7px rgba(255, 56, 92, 0); transform: scale(1.12); }
+        }
+        .admin-top-alerts-banner {
+          margin-bottom: 18px;
+          border-radius: 16px;
+          padding: 14px 16px;
+          background: linear-gradient(135deg, rgba(255, 56, 92, 0.08) 0%, rgba(245, 158, 11, 0.09) 55%, rgba(99, 102, 241, 0.07) 100%);
+          border: 1.5px solid rgba(255, 56, 92, 0.34);
+          box-shadow: 0 12px 28px -12px rgba(225, 29, 72, 0.22);
+        }
+        .admin-top-alerts-head {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 10px;
+          flex-wrap: wrap;
+          margin-bottom: 10px;
+        }
+        .admin-live-dot {
+          width: 9px;
+          height: 9px;
+          border-radius: 50%;
+          background: #ff385c;
+          display: inline-block;
+          animation: adminLivePulse 1.7s infinite;
+        }
+        .admin-top-alerts-list {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 9px;
+        }
+        .admin-top-alert-chip {
+          display: inline-flex;
+          align-items: center;
+          gap: 9px;
+          padding: 9px 13px;
+          border-radius: 12px;
+          background: #ffffff;
+          border: 1px solid rgba(226, 232, 240, 0.95);
+          box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.08);
+          cursor: pointer;
+          transition: all 0.18s ease;
+          text-align: left;
+          font-family: inherit;
+          max-width: 100%;
+        }
+        .admin-top-alert-chip:hover {
+          transform: translateY(-2px);
+          border-color: var(--brand);
+          box-shadow: 0 10px 20px -8px rgba(255, 56, 92, 0.25);
+        }
+        .admin-top-alert-chip.urgent {
+          border-color: rgba(255, 56, 92, 0.45);
+          background: linear-gradient(135deg, #fff1f2 0%, #ffffff 100%);
+        }
+        .admin-top-alert-chip.warn {
+          border-color: rgba(245, 158, 11, 0.45);
+          background: linear-gradient(135deg, #fffbeb 0%, #ffffff 100%);
+        }
+        .admin-top-alert-chip.fresh {
+          border-color: rgba(99, 102, 241, 0.42);
+          background: linear-gradient(135deg, #eef2ff 0%, #ffffff 100%);
+        }
+        .admin-nav-alert-pill {
+          background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+          color: #ffffff;
+          font-size: 0.65rem;
+          font-weight: 800;
+          padding: 1px 6px;
+          border-radius: 999px;
+          line-height: 1.35;
+          animation: adminLivePulse 2.1s infinite;
+        }
+        .admin-bell-wrap {
+          position: relative;
+          display: inline-flex;
+          align-items: center;
+        }
+        .admin-bell-btn {
+          position: relative;
+          width: 38px;
+          height: 38px;
+          border-radius: 50%;
+          border: 1px solid rgba(255, 255, 255, 0.2);
+          background: rgba(255, 255, 255, 0.08);
+          color: #ffffff;
+          font-size: 1rem;
+          cursor: pointer;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          transition: all 0.2s ease;
+        }
+        .admin-bell-btn:hover {
+          background: rgba(255, 255, 255, 0.18);
+          border-color: rgba(255, 255, 255, 0.35);
+        }
+        .admin-bell-badge {
+          position: absolute;
+          top: -4px;
+          right: -4px;
+          min-width: 19px;
+          height: 19px;
+          padding: 0 5px;
+          border-radius: 999px;
+          background: linear-gradient(135deg, #ff385c 0%, #e11d48 100%);
+          color: #ffffff;
+          font-size: 0.66rem;
+          font-weight: 800;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          border: 2px solid #0f172a;
+          animation: adminLivePulse 1.8s infinite;
+        }
+        .admin-bell-dropdown {
+          position: absolute;
+          top: calc(100% + 10px);
+          right: 0;
+          width: min(370px, 90vw);
+          background: #ffffff;
+          border: 1px solid var(--slate-200);
+          border-radius: 16px;
+          box-shadow: 0 22px 48px -12px rgba(15, 23, 42, 0.28);
+          z-index: 1500;
+          overflow: hidden;
+          white-space: normal;
+        }
+        html[data-theme="dark"] .admin-top-alerts-banner {
+          background: linear-gradient(135deg, rgba(255, 56, 92, 0.16) 0%, rgba(245, 158, 11, 0.14) 55%, rgba(99, 102, 241, 0.15) 100%);
+          border-color: rgba(255, 77, 109, 0.45);
+        }
+        html[data-theme="dark"] .admin-top-alert-chip,
+        html[data-theme="dark"] .admin-top-alert-chip.urgent,
+        html[data-theme="dark"] .admin-top-alert-chip.warn,
+        html[data-theme="dark"] .admin-top-alert-chip.fresh {
+          background: #162032;
+          border-color: #334155;
+          color: #f8fafc;
+        }
+        html[data-theme="dark"] .admin-bell-dropdown {
+          background: #162032;
+          border-color: #334155;
+          color: #f8fafc;
         }
         .admin-metric-pills {
           display: flex;
@@ -477,12 +705,131 @@ const adminApp = {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   },
 
-  openFinanceDetailView(monthIdx = null) {
-    const monthly = (this.state.adminData && this.state.adminData.monthlyAnalytics) || [];
-    if (monthIdx !== null && monthIdx !== undefined && Number.isFinite(Number(monthIdx)) && monthly[Number(monthIdx)]) {
-      this.state.financeDetailSelectedMonthIdx = Number(monthIdx);
-    } else if (this.state.financeDetailSelectedMonthIdx === null || !monthly[this.state.financeDetailSelectedMonthIdx]) {
-      this.state.financeDetailSelectedMonthIdx = Math.max(0, monthly.length - 1);
+  getNormalizedMonthlySeries(d) {
+    const raw = (d && Array.isArray(d.monthlyAnalytics)) ? d.monthlyAnalytics : [];
+    const monthNamesMap = {
+      Oca: '01', Şub: '02', Mar: '03', Nis: '04', May: '05', Haz: '06',
+      Tem: '07', Ağu: '08', Eyl: '09', Eki: '10', Kas: '11', Ara: '12'
+    };
+    return raw.map((m, idx) => {
+      let ym = m.ym;
+      if (!ym && m.month) {
+        const parts = String(m.month).trim().split(/\s+/);
+        const mm = monthNamesMap[parts[0]] || String((idx % 12) + 1).padStart(2, '0');
+        const yy = parts[1] || '2026';
+        ym = `${yy}-${mm}`;
+      }
+      if (!ym) ym = `2026-${String((idx % 12) + 1).padStart(2, '0')}`;
+      const year = Number(m.year || ym.slice(0, 4) || 2026);
+      return {
+        ...m,
+        ym,
+        year,
+        globalIdx: idx
+      };
+    });
+  },
+
+  getFilteredMonthlySeries(d) {
+    const all = this.getNormalizedMonthlySeries(d);
+    if (!all.length) {
+      return { all: [], filtered: [], fromYm: '', toYm: '', rangeLabel: 'Veri Yok', years: [] };
+    }
+    const years = Array.from(new Set(all.map(m => m.year))).sort((a, b) => b - a);
+    const preset = this.state.financeDatePreset || '6m';
+    let filtered = all;
+
+    if (preset === '3m') {
+      filtered = all.slice(-3);
+    } else if (preset === '6m') {
+      filtered = all.slice(-6);
+    } else if (preset === '12m') {
+      filtered = all.slice(-12);
+    } else if (preset === 'all') {
+      filtered = all.slice();
+    } else if (/^y\d{4}$/.test(preset)) {
+      const targetYear = Number(preset.slice(1));
+      const yrRows = all.filter(m => m.year === targetYear);
+      filtered = yrRows.length ? yrRows : all.slice(-6);
+    } else if (preset === 'custom') {
+      const fYm = this.state.financeDateFrom || all[0].ym;
+      const tYm = this.state.financeDateTo || all[all.length - 1].ym;
+      const lo = fYm <= tYm ? fYm : tYm;
+      const hi = fYm <= tYm ? tYm : fYm;
+      const customRows = all.filter(m => m.ym >= lo && m.ym <= hi);
+      filtered = customRows.length ? customRows : all.slice(-6);
+    } else {
+      filtered = all.slice(-6);
+    }
+
+    const first = filtered[0];
+    const last = filtered[filtered.length - 1];
+    const rangeLabel = first && last
+      ? (first.ym === last.ym ? first.month : `${first.month} – ${last.month}`)
+      : '';
+
+    return {
+      all,
+      filtered,
+      fromYm: first ? first.ym : '',
+      toYm: last ? last.ym : '',
+      rangeLabel,
+      years
+    };
+  },
+
+  setFinanceDatePreset(preset) {
+    const allowed = ['3m', '6m', '12m', 'all'];
+    if (!allowed.includes(preset) && !/^y\d{4}$/.test(preset)) return;
+    this.state.financeDatePreset = preset;
+    const { fromYm, toYm, filtered } = this.getFilteredMonthlySeries(this.state.adminData);
+    this.state.financeDateFrom = fromYm;
+    this.state.financeDateTo = toYm;
+    if (filtered.length && !filtered.some(m => m.ym === this.state.financeDetailSelectedYm)) {
+      this.state.financeDetailSelectedYm = filtered[filtered.length - 1].ym;
+    }
+    this.render();
+  },
+
+  setFinanceCustomRange(bound, ym) {
+    const all = this.getNormalizedMonthlySeries(this.state.adminData);
+    if (!all.length || !ym) return;
+    const cur = this.getFilteredMonthlySeries(this.state.adminData);
+    let nextFrom = bound === 'from' ? ym : (this.state.financeDateFrom || cur.fromYm || all[0].ym);
+    let nextTo = bound === 'to' ? ym : (this.state.financeDateTo || cur.toYm || all[all.length - 1].ym);
+    if (nextFrom > nextTo) {
+      if (bound === 'from') nextTo = nextFrom;
+      else nextFrom = nextTo;
+    }
+    this.state.financeDatePreset = 'custom';
+    this.state.financeDateFrom = nextFrom;
+    this.state.financeDateTo = nextTo;
+    const updated = this.getFilteredMonthlySeries(this.state.adminData);
+    if (updated.filtered.length && !updated.filtered.some(m => m.ym === this.state.financeDetailSelectedYm)) {
+      this.state.financeDetailSelectedYm = updated.filtered[updated.filtered.length - 1].ym;
+    }
+    this.render();
+  },
+
+  resetFinanceDateRange() {
+    this.state.financeDatePreset = '6m';
+    this.state.financeDateFrom = '';
+    this.state.financeDateTo = '';
+    const updated = this.getFilteredMonthlySeries(this.state.adminData);
+    if (updated.filtered.length) {
+      this.state.financeDetailSelectedYm = updated.filtered[updated.filtered.length - 1].ym;
+    }
+    this.render();
+  },
+
+  openFinanceDetailView(monthYm = null) {
+    const { all, filtered } = this.getFilteredMonthlySeries(this.state.adminData);
+    if (monthYm && typeof monthYm === 'string' && all.some(m => m.ym === monthYm)) {
+      this.state.financeDetailSelectedYm = monthYm;
+    } else if (monthYm !== null && monthYm !== undefined && Number.isFinite(Number(monthYm)) && filtered[Number(monthYm)]) {
+      this.state.financeDetailSelectedYm = filtered[Number(monthYm)].ym;
+    } else if (!this.state.financeDetailSelectedYm || !filtered.some(m => m.ym === this.state.financeDetailSelectedYm)) {
+      this.state.financeDetailSelectedYm = filtered.length ? filtered[filtered.length - 1].ym : null;
     }
     this.setSection('finance-detail');
   },
@@ -494,12 +841,18 @@ const adminApp = {
     this.render();
   },
 
-  selectFinanceDetailMonth(idx) {
-    const monthly = (this.state.adminData && this.state.adminData.monthlyAnalytics) || [];
-    const n = Number(idx);
-    if (!Number.isFinite(n) || n < 0 || n >= monthly.length) return;
-    this.state.financeDetailSelectedMonthIdx = n;
-    this.render();
+  selectFinanceDetailMonth(ymOrIdx) {
+    const { filtered } = this.getFilteredMonthlySeries(this.state.adminData);
+    if (typeof ymOrIdx === 'string' && filtered.some(m => m.ym === ymOrIdx)) {
+      this.state.financeDetailSelectedYm = ymOrIdx;
+      this.render();
+      return;
+    }
+    const n = Number(ymOrIdx);
+    if (Number.isFinite(n) && n >= 0 && n < filtered.length) {
+      this.state.financeDetailSelectedYm = filtered[n].ym;
+      this.render();
+    }
   },
 
   async init() {
@@ -530,6 +883,21 @@ const adminApp = {
             this.syncFromExternalChange();
           }
         });
+        document.addEventListener('click', (e) => {
+          if (this.bellDropdownOpen && !e.target.closest('.admin-bell-wrap')) {
+            this.bellDropdownOpen = false;
+            this.render();
+          }
+        });
+        setInterval(() => {
+          if (document.visibilityState !== 'visible') return;
+          if (!this.state.user || this.state.user.role !== 'admin') return;
+          const modal = document.getElementById('modalContainer');
+          if (modal && modal.innerHTML.trim() !== '') return;
+          const activeTag = document.activeElement ? document.activeElement.tagName : '';
+          if (['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag)) return;
+          this.syncFromExternalChange();
+        }, 15000);
       }
     }
     if (this.state.token) {
@@ -591,15 +959,291 @@ const adminApp = {
   async loadDashboard() {
     const res = await app.api('/api/admin/dashboard');
     this.state.adminData = res;
+    this.ensureAdminSeenSnapshot(res);
   },
 
-  async syncFromExternalChange() {
+  ADMIN_SEEN_KEY: 'staynova_admin_seen_snapshot_v1',
+  bellDropdownOpen: false,
+
+  readAdminSeenSnapshot() {
+    try {
+      const raw = localStorage.getItem(this.ADMIN_SEEN_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (_) {}
+    return null;
+  },
+
+  saveAdminSeenSnapshot(d) {
+    if (!d) return;
+    const listings = d.listings || [];
+    const reservations = d.reservations || [];
+    const reviews = d.reviews || [];
+    const users = d.users || [];
+    const snap = {
+      seenAt: new Date().toISOString(),
+      listingIds: listings.map(l => Number(l.id)),
+      listingUpdates: Object.fromEntries(listings.map(l => [Number(l.id), String(l.updatedAt || l.createdAt || '')])),
+      reservationIds: reservations.map(r => Number(r.id)),
+      reviewIds: reviews.map(rv => Number(rv.id)),
+      userIds: users.map(u => Number(u.id))
+    };
+    try {
+      localStorage.setItem(this.ADMIN_SEEN_KEY, JSON.stringify(snap));
+    } catch (_) {}
+    return snap;
+  },
+
+  ensureAdminSeenSnapshot(d) {
+    if (!d) return;
+    if (!this.readAdminSeenSnapshot()) {
+      this.saveAdminSeenSnapshot(d);
+    }
+  },
+
+  computeAdminLiveAlerts(d) {
+    if (!d) {
+      return { pendingListings: [], flaggedReviews: [], pendingReservations: [], newEvents: [], totalAttentionCount: 0 };
+    }
+    const listings = d.listings || [];
+    const reservations = d.reservations || [];
+    const reviews = d.reviews || [];
+    const users = d.users || [];
+
+    const pendingListings = listings
+      .filter(l => l.status === 'pending_approval')
+      .slice()
+      .sort((a, b) => String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || '')) || Number(b.id || 0) - Number(a.id || 0));
+
+    const flaggedReviews = reviews.filter(rv => rv.status === 'flagged');
+    const pendingReservations = reservations.filter(r => ['pending', 'disputed'].includes(r.status));
+
+    const snap = this.readAdminSeenSnapshot();
+    const newEvents = [];
+    if (snap) {
+      const seenListings = new Set(snap.listingIds || []);
+      const seenListingUpdates = snap.listingUpdates || {};
+      const seenRes = new Set(snap.reservationIds || []);
+      const seenRevs = new Set(snap.reviewIds || []);
+      const seenUsers = new Set(snap.userIds || []);
+
+      listings.forEach(l => {
+        const lid = Number(l.id);
+        const stamp = String(l.updatedAt || l.createdAt || '');
+        if (!seenListings.has(lid)) {
+          newEvents.push({
+            id: `new_l_${lid}`,
+            type: 'new_listing',
+            icon: '🆕',
+            badge: 'YENİ İLAN',
+            title: l.title || `İlan #${lid}`,
+            sub: `${(l.host && l.host.name) || l.hostName || 'Ev Sahibi'} · ${l.city || ''}`,
+            targetTab: 'listings',
+            filterField: 'status',
+            filterVal: l.status === 'pending_approval' ? 'pending_approval' : 'all',
+            ts: stamp
+          });
+        } else if (l.updatedAt && seenListingUpdates[lid] && String(l.updatedAt) !== String(seenListingUpdates[lid])) {
+          newEvents.push({
+            id: `upd_l_${lid}`,
+            type: 'updated_listing',
+            icon: '✏️',
+            badge: 'İLAN GÜNCELLENDİ',
+            title: l.title || `İlan #${lid}`,
+            sub: `${(l.host && l.host.name) || l.hostName || 'Ev Sahibi'} tarafından güncellendi`,
+            targetTab: 'listings',
+            filterField: 'status',
+            filterVal: l.status === 'pending_approval' ? 'pending_approval' : 'all',
+            ts: stamp
+          });
+        }
+      });
+
+      reservations.forEach(r => {
+        if (!seenRes.has(Number(r.id))) {
+          newEvents.push({
+            id: `new_r_${r.id}`,
+            type: 'new_reservation',
+            icon: '📅',
+            badge: 'YENİ REZERVASYON',
+            title: `${r.reservationCode || `#${r.id}`} · ${r.listingTitle || 'Mülk'}`,
+            sub: `${r.guestName || 'Misafir'} · ${app.formatPrice(r.totalPrice || 0)}`,
+            targetTab: 'reservations',
+            filterField: 'status',
+            filterVal: 'all',
+            ts: String(r.createdAt || '')
+          });
+        }
+      });
+
+      reviews.forEach(rv => {
+        if (!seenRevs.has(Number(rv.id))) {
+          newEvents.push({
+            id: `new_rv_${rv.id}`,
+            type: 'new_review',
+            icon: '⭐',
+            badge: 'YENİ YORUM',
+            title: `${rv.listingTitle || 'İlan'} (★ ${Number(rv.overallRating || 5).toFixed(1)})`,
+            sub: `${rv.guestName || 'Misafir'} yeni değerlendirme paylaştı`,
+            targetTab: 'reviews',
+            filterField: 'status',
+            filterVal: 'all',
+            ts: String(rv.createdAt || '')
+          });
+        }
+      });
+
+      users.forEach(u => {
+        if (!seenUsers.has(Number(u.id))) {
+          newEvents.push({
+            id: `new_u_${u.id}`,
+            type: 'new_user',
+            icon: '👤',
+            badge: 'YENİ ÜYE',
+            title: u.name || u.email || `Üye #${u.id}`,
+            sub: `${u.email || ''} sisteme kayıt oldu`,
+            targetTab: 'users',
+            filterField: 'status',
+            filterVal: 'all',
+            ts: String(u.createdAt || '')
+          });
+        }
+      });
+
+      newEvents.sort((a, b) => String(b.ts || '').localeCompare(String(a.ts || '')));
+    }
+
+    const totalAttentionCount = pendingListings.length + flaggedReviews.length + pendingReservations.length + newEvents.length;
+    return { pendingListings, flaggedReviews, pendingReservations, newEvents, totalAttentionCount };
+  },
+
+  jumpToAdminFilter(tabKey, field = null, value = null) {
+    this.bellDropdownOpen = false;
+    if (this.filters[tabKey] && field) {
+      this.filters[tabKey][field] = value;
+      this.filters[tabKey].page = 1;
+    }
+    this.setSection(tabKey);
+  },
+
+  markAdminUpdatesSeen(e) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    if (this.state.adminData) {
+      this.saveAdminSeenSnapshot(this.state.adminData);
+    }
+    this.bellDropdownOpen = false;
+    this.render();
+    app.toast('Yeni güncellemeler okundu olarak işaretlendi.', 'info');
+  },
+
+  toggleAdminBellDropdown(e) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    this.bellDropdownOpen = !this.bellDropdownOpen;
+    this.render();
+  },
+
+  renderTopAlertsBanner(d) {
+    const alerts = this.computeAdminLiveAlerts(d);
+    if (alerts.totalAttentionCount === 0) return '';
+
+    const latestPending = alerts.pendingListings[0];
+    return `
+      <div class="admin-top-alerts-banner no-print" id="adminTopAlertsBanner" role="region" aria-label="Canlı Yönetim Bildirimleri">
+        <div class="admin-top-alerts-head">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="admin-live-dot" aria-hidden="true"></span>
+            <strong style="font-size:0.9rem;color:var(--slate-900);">🔔 Canlı Yönetim Bildirimleri & Yeni Güncellemeler</strong>
+            <span class="status-pill flagged" style="font-size:0.7rem;padding:2px 9px;">
+              ${alerts.totalAttentionCount} Aktif Bildirim
+            </span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            ${alerts.newEvents.length > 0 ? `
+              <button type="button" class="btn btn-outline btn-sm" style="font-size:0.73rem;padding:4px 10px;" onclick="adminApp.markAdminUpdatesSeen(event)">
+                ✓ Yeni Güncellemeleri Okundu İşaretle
+              </button>
+            ` : ''}
+            <button type="button" class="btn btn-outline btn-sm" style="font-size:0.73rem;padding:4px 10px;" onclick="adminApp.syncFromExternalChange(true)">
+              🔄 Yenile
+            </button>
+          </div>
+        </div>
+
+        <div class="admin-top-alerts-list">
+          ${alerts.pendingListings.length > 0 ? `
+            <button type="button" class="admin-top-alert-chip urgent" onclick="adminApp.jumpToAdminFilter('listings', 'status', 'pending_approval')">
+              <span style="font-size:1.25rem;flex-shrink:0;">🏠</span>
+              <div style="min-width:0;">
+                <div style="font-size:0.8rem;font-weight:800;color:#be123c;">
+                  ${alerts.pendingListings.length} Yeni / Güncellenen İlan Onay Bekliyor
+                </div>
+                <div style="font-size:0.73rem;color:var(--slate-600);max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                  Son: <strong>${app.escapeHtml(latestPending.title)}</strong>${alerts.pendingListings.length > 1 ? ` ve +${alerts.pendingListings.length - 1} ilan` : ''}
+                </div>
+              </div>
+              <span style="font-size:0.74rem;font-weight:800;color:#e11d48;white-space:nowrap;">Hemen İncele →</span>
+            </button>
+          ` : ''}
+
+          ${alerts.flaggedReviews.length > 0 ? `
+            <button type="button" class="admin-top-alert-chip urgent" onclick="adminApp.jumpToAdminFilter('reviews', 'status', 'flagged')">
+              <span style="font-size:1.2rem;flex-shrink:0;">🚩</span>
+              <div>
+                <div style="font-size:0.8rem;font-weight:800;color:#be123c;">${alerts.flaggedReviews.length} Şikayetli Yorum</div>
+                <div style="font-size:0.72rem;color:var(--slate-600);">Moderasyon & kalite ihtarı bekliyor</div>
+              </div>
+              <span style="font-size:0.74rem;font-weight:800;color:#e11d48;white-space:nowrap;">İncele →</span>
+            </button>
+          ` : ''}
+
+          ${alerts.pendingReservations.length > 0 ? `
+            <button type="button" class="admin-top-alert-chip warn" onclick="adminApp.jumpToAdminFilter('reservations', 'status', 'pending')">
+              <span style="font-size:1.2rem;flex-shrink:0;">⏳</span>
+              <div>
+                <div style="font-size:0.8rem;font-weight:800;color:#b45309;">${alerts.pendingReservations.length} Bekleyen / Anlaşmazlıklı Rezervasyon</div>
+                <div style="font-size:0.72rem;color:var(--slate-600);">Yönetici kontrolü bekliyor</div>
+              </div>
+              <span style="font-size:0.74rem;font-weight:800;color:#d97706;white-space:nowrap;">Gör →</span>
+            </button>
+          ` : ''}
+
+          ${alerts.newEvents.slice(0, 4).map(ev => `
+            <button type="button" class="admin-top-alert-chip fresh" onclick="adminApp.jumpToAdminFilter('${ev.targetTab}', '${ev.filterField}', '${ev.filterVal}')">
+              <span style="font-size:1.15rem;flex-shrink:0;">${ev.icon}</span>
+              <div style="min-width:0;">
+                <div style="font-size:0.72rem;font-weight:800;color:#4f46e5;">${ev.badge}</div>
+                <div style="font-size:0.78rem;font-weight:700;color:var(--slate-800);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${app.escapeHtml(ev.title)}</div>
+                <div style="font-size:0.7rem;color:var(--slate-500);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${app.escapeHtml(ev.sub)}</div>
+              </div>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  },
+
+  async syncFromExternalChange(manual = false) {
     if (!this.state.user || this.state.user.role !== 'admin') return;
     if (this._isSyncing) return;
     this._isSyncing = true;
+    const prevAlerts = this.computeAdminLiveAlerts(this.state.adminData);
     try {
       await this.loadDashboard();
+      const nextAlerts = this.computeAdminLiveAlerts(this.state.adminData);
       this.render();
+      if (!manual && nextAlerts.newEvents.length > prevAlerts.newEvents.length) {
+        const newest = nextAlerts.newEvents[0];
+        if (newest) {
+          app.toast(`🔔 ${newest.badge}: ${newest.title}`, 'info');
+        }
+      } else if (manual) {
+        app.toast('Yönetim verileri güncellendi.', 'success');
+      }
     } catch (_) {
     } finally {
       this._isSyncing = false;
@@ -768,14 +1412,16 @@ const adminApp = {
     const s = d ? d.stats : null;
     const sec = this.normalizeSection(this.state.activeSection);
     this.state.activeSection = sec;
+    const liveAlerts = this.computeAdminLiveAlerts(d);
 
     if (navLinks) {
+      const pendingListingsCount = liveAlerts.pendingListings.length;
       const navItems = [
-        { id: 'finance', label: '📊 Hesap & Ciro', badge: null },
-        { id: 'users', label: '👥 Kullanıcılar', badge: s ? s.totalUsers : null },
-        { id: 'listings', label: '🏠 İlan Moderasyonu', badge: d && d.listings ? d.listings.length : null },
-        { id: 'reservations', label: '📅 Rezervasyonlar', badge: d && d.reservations ? d.reservations.length : null },
-        { id: 'reviews', label: '🚩 Yorumlar', badge: s ? s.flaggedReviewsCount : null }
+        { id: 'finance', label: '📊 Hesap & Ciro', badge: null, alertText: null },
+        { id: 'users', label: '👥 Kullanıcılar', badge: s ? s.totalUsers : null, alertText: null },
+        { id: 'listings', label: '🏠 İlan Moderasyonu', badge: d && d.listings ? d.listings.length : null, alertText: pendingListingsCount > 0 ? `+${pendingListingsCount} Onay` : null },
+        { id: 'reservations', label: '📅 Rezervasyonlar', badge: d && d.reservations ? d.reservations.length : null, alertText: liveAlerts.pendingReservations.length > 0 ? `+${liveAlerts.pendingReservations.length}` : null },
+        { id: 'reviews', label: '🚩 Yorumlar', badge: s ? s.flaggedReviewsCount : null, alertText: null }
       ];
       navLinks.innerHTML = navItems.map(item => {
         const isActive = sec === item.id || (item.id === 'finance' && sec === 'finance-detail');
@@ -783,6 +1429,7 @@ const adminApp = {
         <button type="button" class="admin-nav-tab ${isActive ? 'active' : ''}" onclick="adminApp.setSection('${item.id}')">
           <span>${item.label}</span>
           ${item.badge !== null && item.badge !== undefined ? `<span class="admin-nav-badge">${item.badge}</span>` : ''}
+          ${item.alertText ? `<span class="admin-nav-alert-pill">${item.alertText}</span>` : ''}
         </button>
       `;
       }).join('');
@@ -792,8 +1439,58 @@ const adminApp = {
     if (headerRight) {
       const cleanName = String(this.state.user.name || '').replace(/\s*\(.*?\)\s*/g, '').trim() || this.state.user.name;
       const isOpen = Boolean(this.mobileNavOpen);
+      const bellCount = liveAlerts.totalAttentionCount;
       headerRight.innerHTML = `
         <div style="display:flex;align-items:center;gap:8px;white-space:nowrap;flex-shrink:0;">
+          <div class="admin-bell-wrap">
+            <button type="button" class="admin-bell-btn" onclick="adminApp.toggleAdminBellDropdown(event)" title="Canlı Bildirimler ve Güncellemeler">
+              <span>🔔</span>
+              ${bellCount > 0 ? `<span class="admin-bell-badge">${bellCount > 99 ? '99+' : bellCount}</span>` : ''}
+            </button>
+            ${this.bellDropdownOpen ? `
+              <div class="admin-bell-dropdown" onclick="event.stopPropagation()">
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--slate-200);">
+                  <strong style="font-size:0.86rem;">🔔 Bildirim Merkezi (${bellCount})</strong>
+                  ${liveAlerts.newEvents.length > 0 ? `<button type="button" class="btn btn-outline btn-sm" style="font-size:0.7rem;padding:3px 8px;" onclick="adminApp.markAdminUpdatesSeen(event)">✓ Okundu</button>` : ''}
+                </div>
+                <div style="max-height:320px;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;">
+                  ${bellCount === 0 ? `
+                    <div style="text-align:center;padding:22px 10px;font-size:0.82rem;color:var(--slate-500);">
+                      ✓ Şu an bekleyen işlem veya yeni güncelleme yok.
+                    </div>
+                  ` : `
+                    ${liveAlerts.pendingListings.map(l => `
+                      <button type="button" class="admin-top-alert-chip urgent" style="width:100%;" onclick="adminApp.jumpToAdminFilter('listings', 'status', 'pending_approval')">
+                        <span>🏠</span>
+                        <div style="min-width:0;flex:1;">
+                          <div style="font-size:0.74rem;font-weight:800;color:#be123c;">ONAY BEKLEYEN İLAN</div>
+                          <div style="font-size:0.8rem;font-weight:700;color:var(--slate-900);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${app.escapeHtml(l.title)}</div>
+                        </div>
+                      </button>
+                    `).join('')}
+                    ${liveAlerts.flaggedReviews.map(rv => `
+                      <button type="button" class="admin-top-alert-chip urgent" style="width:100%;" onclick="adminApp.jumpToAdminFilter('reviews', 'status', 'flagged')">
+                        <span>🚩</span>
+                        <div style="min-width:0;flex:1;">
+                          <div style="font-size:0.74rem;font-weight:800;color:#be123c;">ŞİKAYETLİ YORUM</div>
+                          <div style="font-size:0.8rem;font-weight:700;color:var(--slate-900);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${app.escapeHtml(rv.listingTitle)}</div>
+                        </div>
+                      </button>
+                    `).join('')}
+                    ${liveAlerts.newEvents.slice(0, 6).map(ev => `
+                      <button type="button" class="admin-top-alert-chip fresh" style="width:100%;" onclick="adminApp.jumpToAdminFilter('${ev.targetTab}', '${ev.filterField}', '${ev.filterVal}')">
+                        <span>${ev.icon}</span>
+                        <div style="min-width:0;flex:1;">
+                          <div style="font-size:0.72rem;font-weight:800;color:#4f46e5;">${ev.badge}</div>
+                          <div style="font-size:0.8rem;font-weight:700;color:var(--slate-900);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${app.escapeHtml(ev.title)}</div>
+                        </div>
+                      </button>
+                    `).join('')}
+                  `}
+                </div>
+              </div>
+            ` : ''}
+          </div>
           ${typeof app !== 'undefined' && app.renderThemeToggleHtml ? app.renderThemeToggleHtml() : ''}
           <div style="text-align:right;line-height:1.2;">
             <div style="font-weight:600;font-size:0.84rem;color:#fff;">${app.escapeHtml(cleanName)}</div>
@@ -858,13 +1555,14 @@ const adminApp = {
     const d = this.state.adminData;
     if (!d) return `<div class="panel-card">Yönetim verileri yükleniyor...</div>`;
     const sec = this.normalizeSection(this.state.activeSection);
-    if (sec === 'finance') return this.renderFinanceAndAccountsTab(d);
-    if (sec === 'finance-detail') return this.renderFinanceDetailView(d);
-    if (sec === 'users') return this.renderUsersTab(d);
-    if (sec === 'listings') return this.renderListingsTab(d);
-    if (sec === 'reservations') return this.renderReservationsTab(d);
-    if (sec === 'reviews') return this.renderReviewsTab(d);
-    return this.renderFinanceAndAccountsTab(d);
+    const topBanner = this.renderTopAlertsBanner(d);
+    if (sec === 'finance') return topBanner + this.renderFinanceAndAccountsTab(d);
+    if (sec === 'finance-detail') return topBanner + this.renderFinanceDetailView(d);
+    if (sec === 'users') return topBanner + this.renderUsersTab(d);
+    if (sec === 'listings') return topBanner + this.renderListingsTab(d);
+    if (sec === 'reservations') return topBanner + this.renderReservationsTab(d);
+    if (sec === 'reviews') return topBanner + this.renderReviewsTab(d);
+    return topBanner + this.renderFinanceAndAccountsTab(d);
   },
 
   // ============================================================================
@@ -874,7 +1572,8 @@ const adminApp = {
     const s = d.stats || {};
     const reservations = d.reservations || [];
     const listings = d.listings || [];
-    const monthly = d.monthlyAnalytics || [];
+    const seriesInfo = this.getFilteredMonthlySeries(d);
+    const monthly = seriesInfo.filtered;
     const maxRev = Math.max(...monthly.map(m => Number(m.revenue || 0)), 1);
 
     // Finans özet metrikleri
@@ -996,24 +1695,39 @@ const adminApp = {
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap;">
             <div>
               <h2 style="font-size:1.05rem;font-weight:800;margin:0;">📈 Aylık Ciro & Yeni Üye Trendi</h2>
-              <div style="font-size:0.74rem;color:var(--slate-500);margin-top:2px;">Detaylı grafik, komisyon ve şehir kırılımı için tıklayın</div>
+              <div style="font-size:0.74rem;color:var(--slate-500);margin-top:2px;">
+                ${app.escapeHtml(seriesInfo.rangeLabel)} (${monthly.length} ay) · Detaylı rapor ve özel tarih aralığı için tıklayın
+              </div>
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-              <span class="status-pill active" style="font-size:0.72rem;">2026 Dönemi</span>
+              <select class="admin-date-range-select"
+                      aria-label="Ciro Dönem Filtresi"
+                      onclick="event.stopPropagation()"
+                      onchange="event.stopPropagation(); adminApp.setFinanceDatePreset(this.value)">
+                <option value="3m" ${this.state.financeDatePreset === '3m' ? 'selected' : ''}>Son 3 Ay</option>
+                <option value="6m" ${this.state.financeDatePreset === '6m' ? 'selected' : ''}>Son 6 Ay</option>
+                <option value="12m" ${this.state.financeDatePreset === '12m' ? 'selected' : ''}>Son 12 Ay</option>
+                ${seriesInfo.years.map(yr => `<option value="y${yr}" ${this.state.financeDatePreset === `y${yr}` ? 'selected' : ''}>${yr} Yılı</option>`).join('')}
+                <option value="all" ${this.state.financeDatePreset === 'all' ? 'selected' : ''}>Tüm Zamanlar (${seriesInfo.all.length} Ay)</option>
+                ${this.state.financeDatePreset === 'custom' ? `<option value="custom" selected>Özel Tarih Aralığı</option>` : ''}
+              </select>
               <span class="admin-chart-cta-pill">🔍 Detaylı Analiz →</span>
             </div>
           </div>
           <div class="admin-bar-chart-area">
-            ${monthly.map((m, idx) => {
+            ${monthly.map((m) => {
               const pct = Math.max(14, Math.round((Number(m.revenue || 0) / maxRev) * 100));
+              const compactRev = monthly.length > 8 && Number(m.revenue || 0) >= 1000
+                ? `${(Number(m.revenue) / 1000).toFixed(1).replace('.0', '').replace('.', ',')}B ₺`
+                : app.formatPrice(m.revenue);
               return `
                 <div class="admin-bar-col"
-                     onclick="event.stopPropagation(); adminApp.openFinanceDetailView(${idx})"
+                     onclick="event.stopPropagation(); adminApp.openFinanceDetailView('${app.escapeHtml(m.ym)}')"
                      title="${app.escapeHtml(m.month)} detayını aç: ${app.formatPrice(m.revenue)} (${m.reservations || 0} rez., +${m.newUsers || 0} üye)">
-                  <div style="font-size:0.68rem;font-weight:800;color:var(--slate-700);margin-bottom:5px;text-align:center;">${app.formatPrice(m.revenue)}</div>
+                  <div style="font-size:0.66rem;font-weight:800;color:var(--slate-700);margin-bottom:5px;text-align:center;white-space:nowrap;">${compactRev}</div>
                   <div class="admin-bar-fill" style="height:${pct}%;"></div>
-                  <div style="font-size:0.74rem;font-weight:700;margin-top:7px;color:var(--slate-800);">${app.escapeHtml(m.month)}</div>
-                  <div style="font-size:0.66rem;color:var(--emerald-600);font-weight:700;">+${m.newUsers} üye</div>
+                  <div style="font-size:0.72rem;font-weight:700;margin-top:7px;color:var(--slate-800);white-space:nowrap;">${app.escapeHtml(m.month)}</div>
+                  <div style="font-size:0.64rem;color:var(--emerald-600);font-weight:700;white-space:nowrap;">+${m.newUsers} üye</div>
                 </div>
               `;
             }).join('')}
@@ -1181,7 +1895,9 @@ const adminApp = {
   // ============================================================================
   renderFinanceDetailView(d) {
     const s = d.stats || {};
-    const monthlyRaw = d.monthlyAnalytics || [];
+    const seriesInfo = this.getFilteredMonthlySeries(d);
+    const allMonths = seriesInfo.all;
+    const filteredMonths = seriesInfo.filtered;
     const reservations = d.reservations || [];
     const listings = d.listings || [];
     const nonCancelledRes = reservations.filter(r => r.status !== 'cancelled');
@@ -1190,27 +1906,30 @@ const adminApp = {
       ? Math.min(0.35, Math.max(0.10, Number(s.platformNetCommission) / Number(s.totalRevenue)))
       : 0.18;
 
-    const rows = monthlyRaw.map((m, idx) => {
+    const rows = filteredMonths.map((m, idx) => {
       const revenue = Math.max(0, Number(m.revenue || 0));
       const resCount = Math.max(0, Number(m.reservations || 0));
       const newUsers = Math.max(0, Number(m.newUsers || 0));
-      const isLatest = idx === monthlyRaw.length - 1;
-      const commission = isLatest && Number(s.platformNetCommission || 0) > 0
+      const isGlobalLatest = m.globalIdx === allMonths.length - 1;
+      const commission = isGlobalLatest && Number(s.platformNetCommission || 0) > 0
         ? Math.round(Number(s.platformNetCommission))
         : Math.round(revenue * effectiveCommRate);
       const hostPayout = Math.max(0, revenue - commission);
       const aov = resCount > 0 ? Math.round(revenue / resCount) : 0;
       const revPerNewUser = newUsers > 0 ? Math.round(revenue / newUsers) : 0;
-      const prevRev = idx > 0 ? Number(monthlyRaw[idx - 1].revenue || 0) : null;
+      const prevGlobal = m.globalIdx > 0 ? allMonths[m.globalIdx - 1] : null;
+      const prevRev = prevGlobal ? Number(prevGlobal.revenue || 0) : null;
       const momRevPct = (prevRev && prevRev > 0)
         ? Math.round(((revenue - prevRev) / prevRev) * 1000) / 10
         : null;
-      const prevUsers = idx > 0 ? Number(monthlyRaw[idx - 1].newUsers || 0) : null;
+      const prevUsers = prevGlobal ? Number(prevGlobal.newUsers || 0) : null;
       const momUserPct = (prevUsers && prevUsers > 0)
         ? Math.round(((newUsers - prevUsers) / prevUsers) * 1000) / 10
         : null;
       return {
         idx,
+        ym: m.ym,
+        year: m.year,
         month: m.month || `Ay ${idx + 1}`,
         revenue,
         commission,
@@ -1236,13 +1955,22 @@ const adminApp = {
     const peakRevRow = rows.reduce((best, r) => (!best || r.revenue > best.revenue ? r : best), null);
     const peakUserRow = rows.reduce((best, r) => (!best || r.newUsers > best.newUsers ? r : best), null);
 
-    let selIdx = this.state.financeDetailSelectedMonthIdx;
-    if (selIdx === null || selIdx === undefined || !rows[selIdx]) {
-      selIdx = Math.max(0, rows.length - 1);
-      this.state.financeDetailSelectedMonthIdx = selIdx;
+    let selRow = rows.find(r => r.ym === this.state.financeDetailSelectedYm);
+    if (!selRow && rows.length > 0) {
+      selRow = rows[rows.length - 1];
+      this.state.financeDetailSelectedYm = selRow.ym;
     }
-    const selectedRow = rows[selIdx] || {
-      month: '-', revenue: 0, commission: 0, hostPayout: 0, reservations: 0, newUsers: 0, aov: 0, revPerNewUser: 0, momRevPct: null
+    const selIdx = selRow ? selRow.idx : 0;
+    const selectedRow = selRow || {
+      ym: '', month: '-', revenue: 0, commission: 0, hostPayout: 0, reservations: 0, newUsers: 0, aov: 0, revPerNewUser: 0, momRevPct: null
+    };
+
+    const isDenseChart = rows.length > 8;
+    const formatCompactTry = (v) => {
+      const num = Number(v || 0);
+      if (num >= 1000000) return `${(num / 1000000).toFixed(2).replace('.', ',')}M ₺`;
+      if (num >= 1000) return `${(num / 1000).toFixed(1).replace('.0', '').replace('.', ',')}B ₺`;
+      return `${Math.round(num)} ₺`;
     };
 
     const metricConfigs = {
@@ -1254,9 +1982,9 @@ const adminApp = {
         colorLight: 'rgba(255, 56, 92, 0.22)',
         colorSoft: 'rgba(255, 56, 92, 0.06)',
         gradientCss: 'linear-gradient(135deg, #ff385c 0%, #e11d48 100%)',
-        formatVal: (v) => app.formatPrice(v),
-        formatAxis: (v) => v >= 1000 ? `${Math.round(v / 1000)}B ₺` : `${Math.round(v)} ₺`,
-        subLine: (r) => `${r.reservations} rez. · +${r.newUsers} üye`
+        formatVal: (v) => (isDenseChart ? formatCompactTry(v) : app.formatPrice(v)),
+        formatAxis: (v) => (v >= 1000 ? `${Math.round(v / 1000)}B ₺` : `${Math.round(v)} ₺`),
+        subLine: (r) => (isDenseChart ? `+${r.newUsers} üye` : `${r.reservations} rez. · +${r.newUsers} üye`)
       },
       commission: {
         key: 'commission',
@@ -1266,9 +1994,9 @@ const adminApp = {
         colorLight: 'rgba(99, 102, 241, 0.24)',
         colorSoft: 'rgba(99, 102, 241, 0.06)',
         gradientCss: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
-        formatVal: (v) => app.formatPrice(v),
-        formatAxis: (v) => v >= 1000 ? `${Math.round(v / 1000)}B ₺` : `${Math.round(v)} ₺`,
-        subLine: (r) => `Brüt: ${app.formatPrice(r.revenue)}`
+        formatVal: (v) => (isDenseChart ? formatCompactTry(v) : app.formatPrice(v)),
+        formatAxis: (v) => (v >= 1000 ? `${Math.round(v / 1000)}B ₺` : `${Math.round(v)} ₺`),
+        subLine: (r) => (isDenseChart ? `${r.reservations} rez.` : `Brüt: ${app.formatPrice(r.revenue)}`)
       },
       reservations: {
         key: 'reservations',
@@ -1280,7 +2008,7 @@ const adminApp = {
         gradientCss: 'linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%)',
         formatVal: (v) => `${v} rez.`,
         formatAxis: (v) => `${Math.round(v)}`,
-        subLine: (r) => `Ort. ${app.formatPrice(r.aov)}`
+        subLine: (r) => (isDenseChart ? formatCompactTry(r.aov) : `Ort. ${app.formatPrice(r.aov)}`)
       },
       newUsers: {
         key: 'newUsers',
@@ -1292,13 +2020,13 @@ const adminApp = {
         gradientCss: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
         formatVal: (v) => `+${v} üye`,
         formatAxis: (v) => `+${Math.round(v)}`,
-        subLine: (r) => `${app.formatPrice(r.revenue)}`
+        subLine: (r) => (isDenseChart ? formatCompactTry(r.revenue) : `${app.formatPrice(r.revenue)}`)
       }
     };
     const activeMetric = metricConfigs[this.state.financeDetailMetric] || metricConfigs.revenue;
 
-    // SVG Combo Chart (Area + Trend Line + Interactive Bars)
-    const svgW = 880;
+    // SVG Combo Chart (Area + Trend Line + Interactive Bars — 24 aya kadar taşmadan esnek ölçeklenir)
+    const svgW = Math.max(880, rows.length * 76);
     const svgH = 315;
     const padL = 68;
     const padR = 28;
@@ -1309,7 +2037,7 @@ const adminApp = {
     const metricVals = rows.map(r => Number(r[activeMetric.key] || 0));
     const maxVal = Math.max(...metricVals, 1) * 1.15;
     const stepX = rows.length > 0 ? plotW / rows.length : plotW;
-    const barW = Math.min(54, Math.max(26, stepX * 0.42));
+    const barW = Math.min(54, Math.max(24, stepX * 0.44));
 
     const pts = rows.map((r, i) => {
       const val = Number(r[activeMetric.key] || 0);
@@ -1339,27 +2067,27 @@ const adminApp = {
       : '';
 
     const svgBarsAndNodes = pts.map(p => {
-      const isSelected = p.i === selIdx;
+      const isSelected = p.r.ym === selectedRow.ym;
       const bx = p.cx - barW / 2;
       const by = padT + plotH - p.barH;
       return `
-        <g class="admin-svg-bar-group" onclick="adminApp.selectFinanceDetailMonth(${p.i})">
-          ${isSelected ? `<rect x="${(p.cx - stepX * 0.44).toFixed(1)}" y="${padT - 8}" width="${(stepX * 0.88).toFixed(1)}" height="${plotH + 56}" rx="12" fill="${activeMetric.colorSoft}" stroke="${activeMetric.colorLight}" stroke-width="1.2" />` : ''}
-          <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${p.barH.toFixed(1)}" rx="9"
+        <g class="admin-svg-bar-group" onclick="adminApp.selectFinanceDetailMonth('${app.escapeHtml(p.r.ym)}')">
+          ${isSelected ? `<rect x="${(p.cx - stepX * 0.45).toFixed(1)}" y="${padT - 8}" width="${(stepX * 0.90).toFixed(1)}" height="${plotH + 56}" rx="12" fill="${activeMetric.colorSoft}" stroke="${activeMetric.colorLight}" stroke-width="1.2" />` : ''}
+          <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${p.barH.toFixed(1)}" rx="8"
                 fill="url(#adminDetailBarGrad)" opacity="${isSelected ? '0.96' : '0.45'}" />
-          <circle cx="${p.cx.toFixed(1)}" cy="${p.cy.toFixed(1)}" r="${isSelected ? '7.5' : '5.5'}"
-                  fill="#ffffff" stroke="${activeMetric.color}" stroke-width="${isSelected ? '3.5' : '2.8'}" />
+          <circle cx="${p.cx.toFixed(1)}" cy="${p.cy.toFixed(1)}" r="${isSelected ? '7.5' : '5'}"
+                  fill="#ffffff" stroke="${activeMetric.color}" stroke-width="${isSelected ? '3.5' : '2.6'}" />
           ${isSelected ? `<circle cx="${p.cx.toFixed(1)}" cy="${p.cy.toFixed(1)}" r="12.5" fill="none" stroke="${activeMetric.color}" stroke-width="1.5" opacity="0.4" />` : ''}
-          <text x="${p.cx.toFixed(1)}" y="${Math.max(16, p.cy - 14).toFixed(1)}" text-anchor="middle"
-                fill="${isSelected ? activeMetric.color : 'var(--slate-800)'}" font-size="${isSelected ? '12.5' : '11.5'}" font-weight="800">
+          <text x="${p.cx.toFixed(1)}" y="${Math.max(16, p.cy - 13).toFixed(1)}" text-anchor="middle"
+                fill="${isSelected ? activeMetric.color : 'var(--slate-800)'}" font-size="${isDenseChart ? '10.5' : (isSelected ? '12.5' : '11.5')}" font-weight="800">
             ${app.escapeHtml(activeMetric.formatVal(p.val))}
           </text>
           <text x="${p.cx.toFixed(1)}" y="${(padT + plotH + 22).toFixed(1)}" text-anchor="middle"
-                fill="${isSelected ? activeMetric.color : 'var(--slate-800)'}" font-size="12" font-weight="${isSelected ? '800' : '700'}">
+                fill="${isSelected ? activeMetric.color : 'var(--slate-800)'}" font-size="${isDenseChart ? '10.8' : '12'}" font-weight="${isSelected ? '800' : '700'}">
             ${app.escapeHtml(p.r.month)}
           </text>
           <text x="${p.cx.toFixed(1)}" y="${(padT + plotH + 39).toFixed(1)}" text-anchor="middle"
-                fill="var(--slate-500)" font-size="10.5" font-weight="600">
+                fill="var(--slate-500)" font-size="${isDenseChart ? '9.8' : '10.5'}" font-weight="600">
             ${app.escapeHtml(activeMetric.subLine(p.r))}
           </text>
         </g>
@@ -1438,8 +2166,51 @@ const adminApp = {
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;" class="no-print">
-          <span class="status-pill active" style="font-size:0.74rem;">2026 Dönemi · ${rows.length} Aylık Seri</span>
+          <span class="status-pill active" style="font-size:0.74rem;">📅 ${app.escapeHtml(seriesInfo.rangeLabel)} · ${rows.length} Aylık Seri</span>
           <button type="button" class="btn btn-dark btn-sm" onclick="window.print()">🖨️ Yazdır / PDF</button>
+        </div>
+      </div>
+
+      <!-- TARİH & DÖNEM FİLTRE ÇUBUĞU (EN ESKİ TARİHE KADAR) -->
+      <div class="admin-date-filter-bar no-print">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:0.76rem;font-weight:800;color:var(--slate-500);text-transform:uppercase;letter-spacing:0.04em;">📅 Dönem Filtresi:</span>
+          <div class="admin-period-pills">
+            ${[
+              { id: '3m', label: 'Son 3 Ay' },
+              { id: '6m', label: 'Son 6 Ay' },
+              { id: '12m', label: 'Son 12 Ay' },
+              ...seriesInfo.years.map(yr => ({ id: `y${yr}`, label: `${yr} Yılı` })),
+              { id: 'all', label: `📆 Tüm Zamanlar (${allMonths.length} Ay)` }
+            ].map(p => `
+              <button type="button"
+                      class="admin-period-pill ${this.state.financeDatePreset === p.id ? 'active' : ''}"
+                      onclick="adminApp.setFinanceDatePreset('${p.id}')">
+                ${p.label}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="admin-date-range-inputs">
+          <label style="font-size:0.74rem;font-weight:700;color:var(--slate-500);">Başlangıç:</label>
+          <select class="admin-date-range-select" aria-label="Başlangıç Dönemi"
+                  onchange="adminApp.setFinanceCustomRange('from', this.value)">
+            ${allMonths.map(m => `
+              <option value="${app.escapeHtml(m.ym)}" ${seriesInfo.fromYm === m.ym ? 'selected' : ''}>${app.escapeHtml(m.month)}</option>
+            `).join('')}
+          </select>
+          <span style="font-weight:700;color:var(--slate-400);">→</span>
+          <label style="font-size:0.74rem;font-weight:700;color:var(--slate-500);">Bitiş:</label>
+          <select class="admin-date-range-select" aria-label="Bitiş Dönemi"
+                  onchange="adminApp.setFinanceCustomRange('to', this.value)">
+            ${allMonths.map(m => `
+              <option value="${app.escapeHtml(m.ym)}" ${seriesInfo.toYm === m.ym ? 'selected' : ''}>${app.escapeHtml(m.month)}</option>
+            `).join('')}
+          </select>
+          ${this.state.financeDatePreset !== '6m' ? `
+            <button type="button" class="btn btn-outline btn-sm" style="font-size:0.74rem;padding:5px 10px;" onclick="adminApp.resetFinanceDateRange()">↺ Sıfırla</button>
+          ` : ''}
         </div>
       </div>
 
@@ -1495,7 +2266,7 @@ const adminApp = {
         </div>
 
         <div class="admin-detail-svg-wrap">
-          <svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%;min-width:580px;height:auto;display:block;" role="img" aria-label="Aylık detaylı finans grafiği">
+          <svg viewBox="0 0 ${svgW} ${svgH}" style="width:${rows.length > 10 ? `${svgW}px` : '100%'};min-width:${Math.min(svgW, 580)}px;height:auto;display:block;" role="img" aria-label="Aylık detaylı finans grafiği">
             <defs>
               <linearGradient id="adminDetailBarGrad" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stop-color="${activeMetric.color}" stop-opacity="0.92" />
@@ -1644,10 +2415,10 @@ const adminApp = {
             </thead>
             <tbody>
               ${rows.map(r => {
-                const isSel = r.idx === selIdx;
+                const isSel = r.ym === selectedRow.ym;
                 const revBarPct = Math.max(8, Math.round((r.revenue / maxRowRev) * 100));
                 return `
-                  <tr class="admin-ledger-row ${isSel ? 'admin-ledger-row-selected' : ''}" onclick="adminApp.selectFinanceDetailMonth(${r.idx})">
+                  <tr class="admin-ledger-row ${isSel ? 'admin-ledger-row-selected' : ''}" onclick="adminApp.selectFinanceDetailMonth('${app.escapeHtml(r.ym)}')">
                     <td>
                       <div style="font-weight:800;font-size:0.88rem;color:${isSel ? 'var(--brand)' : 'var(--slate-900)'};">${app.escapeHtml(r.month)}</div>
                       <div class="admin-mini-progress-track" style="height:5px;min-width:85px;margin-top:4px;">
@@ -2341,12 +3112,16 @@ const adminApp = {
                       ${item.lowList.length > 0 ? ` · Düşük Kriterler: <strong style="color:#e11d48;">${item.lowList.map(x => `${x.label} (${x.avg} ★)`).join(', ')}</strong>` : ` · Kritik Düşük Yorum: <strong style="color:#e11d48;">${item.criticalReviews} adet</strong>`}
                     </div>
                   </div>
-                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                     ${!isRemoved ? `
-                      <button type="button" class="btn ${wc > 0 ? 'btn-danger' : 'btn-dark'} btn-sm" onclick="adminApp.enforceListingQuality(${l.id})">
-                        ${wc > 0 ? '🚫 Tekrar İhlal — İlandan Kaldır' : '⚠️ Ev Sahibine İhtar Gönder'}
+                      <button type="button" class="btn btn-dark btn-sm" onclick="adminApp.openListingQualityActionModal(${l.id}, 'warn')">
+                        ⚠️ Ev Sahibine İhtar Gönder
+                      </button>
+                      <button type="button" class="btn btn-danger btn-sm" onclick="adminApp.openListingQualityActionModal(${l.id}, 'remove')">
+                        🚫 İlanı Kaldır
                       </button>
                     ` : `
+                      <button type="button" class="btn btn-danger btn-sm" disabled title="Bu ilan zaten yayından kaldırıldı">🚫 İlan Kaldırıldı</button>
                       <button type="button" class="btn btn-outline btn-sm" onclick="adminApp.moderateListing(${l.id}, 'active', 'Ev sahibi iyileştirmeleri doğrulandı, yeniden yayına alındı.')">✓ Yeniden Yayına Al</button>
                     `}
                   </div>
@@ -2578,6 +3353,105 @@ const adminApp = {
   async updateUserRole(userId, roleChoice) {
     const targetRole = roleChoice === 'admin' ? 'admin' : 'guest';
     await this.updateUser(userId, { role: targetRole });
+  },
+
+  QUALITY_ACTION_REASONS: [
+    { id: 'cleanliness', icon: '✨', text: 'Temizlik ve hijyen standartlarının yetersiz olması (< 2,5 ★)' },
+    { id: 'accuracy', icon: '✅', text: 'İlan fotoğrafları veya açıklamalarının gerçeği yansıtmaması' },
+    { id: 'location', icon: '📍', text: 'Konum / çevre bilgilerinin misafir beklentisiyle uyuşmaması' },
+    { id: 'communication', icon: '💬', text: 'Ev sahibi iletişiminin yetersiz olması veya geç yanıt verilmesi' },
+    { id: 'checkin', icon: '🔑', text: 'Giriş / anahtar teslim sürecinde misafir mağduriyeti yaşanması' },
+    { id: 'value', icon: '💎', text: 'Fiyat / performans dengesizliği ve yanıltıcı ek ücretlendirme' },
+    { id: 'safety', icon: '🛡️', text: 'Güvenlik, kilit veya tesis kurallarında ciddi eksiklik tespiti' },
+    { id: 'repeat', icon: '🔁', text: 'Tekrarlanan düşük puanlı misafir şikayetlerinin giderilmemesi' }
+  ],
+
+  openListingQualityActionModal(listingId, actionType = 'warn') {
+    const d = this.state.adminData;
+    const listing = d && d.listings ? d.listings.find(item => Number(item.id) === Number(listingId)) : null;
+    const modal = document.getElementById('modalContainer');
+    if (!modal || !listing) return;
+
+    const isRemove = actionType === 'remove';
+    const wc = Number(listing.warningCount || 0);
+    const hostName = (listing.host && listing.host.name) || listing.hostName || 'Ev Sahibi';
+    const accent = isRemove ? '#e11d48' : '#d97706';
+
+    modal.innerHTML = `
+      <div class="modal-backdrop" onclick="if(event.target===this) adminApp.closeModal()">
+        <div class="modal-box" style="max-width:590px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;">
+            <div>
+              <h3 style="font-size:1.18rem;font-weight:800;color:${accent};margin:0;">
+                ${isRemove ? '🚫 İlanı Yayından Kaldır (Gerekçeli)' : '⚠️ Ev Sahibine Resmi İhtar Gönder'}
+              </h3>
+              <div style="font-size:0.8rem;color:var(--slate-500);margin-top:3px;">
+                <strong>${app.escapeHtml(listing.title)}</strong> · Ev Sahibi: <strong>${app.escapeHtml(hostName)}</strong>${wc > 0 ? ` · Mevcut İhtar: ${wc}` : ''}
+              </div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="adminApp.closeModal()">✕ Kapat</button>
+          </div>
+
+          <div style="font-size:0.78rem;padding:10px 12px;border-radius:10px;margin-bottom:14px;background:${isRemove ? 'rgba(225,29,72,0.08)' : 'rgba(245,158,11,0.1)'};border:1px solid ${isRemove ? 'rgba(225,29,72,0.28)' : 'rgba(245,158,11,0.35)'};color:var(--slate-700);">
+            📢 <strong>Ev Sahibi Giriş Ekranı Bildirimi:</strong> İşaretlediğiniz gerekçeler ve yönetici notunuz, ev sahibi sisteme giriş yaptığında doğrudan ekranında uyarı penceresi olarak görüntülenecektir.
+          </div>
+
+          <form onsubmit="event.preventDefault(); adminApp.submitListingQualityAction(${listing.id}, '${isRemove ? 'remove' : 'warn'}', this)">
+            <div class="form-group" style="margin-bottom:12px;">
+              <label style="font-weight:800;margin-bottom:6px;display:block;">
+                ${isRemove ? 'İlanı Yayından Kaldırma Gerekçeleri (Birden fazla işaretleyebilirsiniz)' : 'İhtar Gerekçeleri (Birden fazla işaretleyebilirsiniz)'}
+              </label>
+              <div style="display:flex;flex-direction:column;gap:7px;max-height:260px;overflow-y:auto;padding-right:4px;">
+                ${this.QUALITY_ACTION_REASONS.map((r, idx) => `
+                  <label style="display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--slate-200);border-radius:10px;cursor:pointer;background:var(--slate-50);font-size:0.82rem;font-weight:600;color:var(--slate-800);">
+                    <input type="checkbox" name="qualityReason" value="${app.escapeHtml(r.text)}" ${idx === 0 || (isRemove && r.id === 'repeat') ? 'checked' : ''} style="accent-color:${accent};width:16px;height:16px;flex-shrink:0;" />
+                    <span>${r.icon} ${app.escapeHtml(r.text)}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom:14px;">
+              <label style="font-weight:700;">Ek Yönetici Açıklaması / Talimat (Opsiyonel)</label>
+              <textarea name="customNote" rows="2" class="form-control" placeholder="${isRemove ? 'Örn: Belirtilen eksiklikleri giderip fotoğrafları güncelledikten sonra ilanınızı yeniden onaya gönderebilirsiniz.' : 'Örn: Lütfen 48 saat içinde temizlik ve giriş sürecini iyileştiriniz; aksi halde ilan yayından kaldırılacaktır.'}"></textarea>
+            </div>
+
+            <div style="display:flex;justify-content:flex-end;gap:10px;padding-top:12px;border-top:1px solid var(--slate-200);">
+              <button type="button" class="btn btn-outline" onclick="adminApp.closeModal()">Vazgeç</button>
+              <button type="submit" class="btn ${isRemove ? 'btn-danger' : 'btn-dark'}" style="${isRemove ? '' : 'background:#d97706;border-color:#d97706;color:#fff;'}">
+                ${isRemove ? '🚫 Gerekçelerle İlanı Kaldır ve Bildir' : '⚠️ Gerekçeli İhtar Gönder'}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+  },
+
+  async submitListingQualityAction(listingId, actionType, form) {
+    const fd = new FormData(form);
+    const reasons = fd.getAll('qualityReason').map(x => String(x || '').trim()).filter(Boolean);
+    const customNote = String(fd.get('customNote') || '').trim();
+    if (reasons.length === 0 && !customNote) {
+      app.toast('Lütfen en az bir gerekçe işaretleyin veya ek açıklama yazın.', 'error');
+      return;
+    }
+    this.closeModal();
+    try {
+      const res = await app.api(`/api/admin/listings/${listingId}/quality-action`, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: actionType === 'remove' ? 'remove' : 'warn',
+          reasons,
+          customNote
+        })
+      });
+      app.toast(res.message, 'success');
+      await this.loadDashboard();
+      this.render();
+    } catch (err) {
+      app.toast(err.message, 'error');
+    }
   },
 
   async enforceListingQuality(listingId) {

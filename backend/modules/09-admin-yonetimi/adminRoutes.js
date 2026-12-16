@@ -16,6 +16,11 @@ async function handleAdminRoutes(req, res, pathname) {
     await adminController.enforceListingQuality(req, res, listingId);
     return true;
   }
+  if (pathname.startsWith('/api/admin/listings/') && pathname.endsWith('/quality-action') && req.method === 'POST') {
+    const listingId = Number(pathname.split('/')[4]);
+    await adminController.executeListingQualityAction(req, res, listingId);
+    return true;
+  }
   if (pathname.startsWith('/api/admin/listings/') && pathname.endsWith('/moderate') && req.method === 'PUT') {
     const listingId = Number(pathname.split('/')[4]);
     await adminController.moderateListing(req, res, listingId);

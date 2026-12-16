@@ -29,6 +29,35 @@ function sendSystemWarningMessageToHost(listingId, hostId, content) {
   `).run(threadKey, Number(listingId), adminId, Number(hostId), content, new Date().toISOString());
 }
 
+function pushHostAlert(hostId, alertPayload) {
+  if (!hostId) return null;
+  const userRow = db.prepare('SELECT id, host_alerts_json FROM users WHERE id = ?').get(Number(hostId));
+  if (!userRow) return null;
+  let alerts = [];
+  try {
+    alerts = JSON.parse(userRow.host_alerts_json || '[]');
+    if (!Array.isArray(alerts)) alerts = [];
+  } catch (_) {
+    alerts = [];
+  }
+  const alertObj = {
+    id: `ha_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    listingId: Number(alertPayload.listingId || 0),
+    listingTitle: String(alertPayload.listingTitle || 'İlanınız'),
+    action: alertPayload.action === 'removed' ? 'removed' : 'warning',
+    warningNumber: Number(alertPayload.warningNumber || 1),
+    reasons: Array.isArray(alertPayload.reasons) ? alertPayload.reasons.filter(Boolean) : [],
+    customNote: String(alertPayload.customNote || '').trim(),
+    summary: String(alertPayload.summary || '').trim(),
+    createdAt: alertPayload.createdAt || new Date().toISOString(),
+    acknowledged: false
+  };
+  alerts.unshift(alertObj);
+  if (alerts.length > 30) alerts = alerts.slice(0, 30);
+  db.prepare('UPDATE users SET host_alerts_json = ? WHERE id = ?').run(JSON.stringify(alerts), Number(hostId));
+  return alertObj;
+}
+
 function evaluateListingQualityAndWarnings(listingId, triggerReview = null) {
   const listing = db.prepare('SELECT * FROM listings WHERE id = ?').get(Number(listingId));
   if (!listing) return { triggered: false };
@@ -95,6 +124,16 @@ function evaluateListingQualityAndWarnings(listingId, triggerReview = null) {
       listing.host_id,
       `⚠️ StayNova Otomatik Kalite İhtarı (#1): "${listing.title}" ilanınızda [${criteriaSummary}] puanları 2,5 yıldız eşiğinin altına düşmüştür. Lütfen eksiklikleri gideriniz; aynı şikayet ve düşük puanların tekrarlanması durumunda ilanınız sistem tarafından otomatik olarak yayından kaldırılacaktır.`
     );
+    pushHostAlert(listing.host_id, {
+      listingId: listing.id,
+      listingTitle: listing.title,
+      action: 'warning',
+      warningNumber: nextWarnings,
+      reasons: [`Düşük misafir değerlendirme puanı (< 2,5 ★): ${criteriaSummary}`],
+      customNote: 'Lütfen belirtilen eksiklikleri gideriniz; benzer şikayetlerin tekrarlanması durumunda ilanınız yayından kaldırılacaktır.',
+      summary: modNote,
+      createdAt: nowIso
+    });
     exportReadableDatabaseFiles();
     return { triggered: true, action: 'warning', warningCount: nextWarnings, criteriaSummary, message: modNote };
   }
@@ -118,12 +157,124 @@ function evaluateListingQualityAndWarnings(listingId, triggerReview = null) {
     listing.host_id,
     `🚫 StayNova Otomatik İlan Kaldırma Bildirimi: "${listing.title}" ilanınız daha önce kalite ihtarı almasına rağmen tekrar [${criteriaSummary}] kapsamında 2,5 yıldız altında şikayet aldığı için otomatik olarak yayından kaldırılmıştır. Gerekli iyileştirmeleri yaptıktan sonra ilanınızı düzenleyip yeniden moderasyon onayına gönderebilirsiniz.`
   );
+  pushHostAlert(listing.host_id, {
+    listingId: listing.id,
+    listingTitle: listing.title,
+    action: 'removed',
+    warningNumber: nextWarnings,
+    reasons: [`Tekrarlanan düşük misafir şikayetleri (< 2,5 ★): ${criteriaSummary}`],
+    customNote: 'Gerekli iyileştirmeleri yaptıktan sonra ilanınızı düzenleyip yeniden moderasyon onayına gönderebilirsiniz.',
+    summary: removalNote,
+    createdAt: nowIso
+  });
   exportReadableDatabaseFiles();
   return { triggered: true, action: 'auto_removed', warningCount: nextWarnings, criteriaSummary, message: removalNote };
 }
 
+function executeAdminListingQualityAction(listingId, { action = 'warn', reasons = [], customNote = '' } = {}) {
+  const listing = db.prepare('SELECT * FROM listings WHERE id = ?').get(Number(listingId));
+  if (!listing) {
+    return { status: 404, data: { error: 'İlan bulunamadı.' } };
+  }
+  const cleanReasons = Array.isArray(reasons) ? reasons.map(r => String(r || '').trim()).filter(Boolean) : [];
+  const cleanNote = String(customNote || '').trim();
+  if (cleanReasons.length === 0 && !cleanNote) {
+    return { status: 400, data: { error: 'Lütfen en az bir gerekçe işaretleyin veya açıklama yazın.' } };
+  }
+
+  let history = [];
+  try { history = JSON.parse(listing.warning_history_json || '[]'); } catch (_) {}
+  const prevWarnings = Number(listing.warning_count || 0);
+  const nextWarnings = prevWarnings + 1;
+  const nowIso = new Date().toISOString();
+  const reasonText = [
+    ...cleanReasons,
+    ...(cleanNote ? [`Yönetici Notu: ${cleanNote}`] : [])
+  ].join(' • ');
+
+  if (action === 'remove') {
+    const removalNote = `🚫 YÖNETİCİ KARARIYLA YAYINDAN KALDIRILDI: ${reasonText}`;
+    history.unshift({
+      date: nowIso,
+      action: 'admin_removed',
+      warningNumber: nextWarnings,
+      reasons: cleanReasons,
+      customNote: cleanNote,
+      note: removalNote
+    });
+    db.prepare(`
+      UPDATE listings SET status = 'rejected', warning_count = ?, warning_history_json = ?, moderation_note = ? WHERE id = ?
+    `).run(nextWarnings, JSON.stringify(history), removalNote, Number(listingId));
+
+    sendSystemWarningMessageToHost(
+      listingId,
+      listing.host_id,
+      `🚫 StayNova İlan Kaldırma Bildirimi: "${listing.title}" ilanınız yönetici incelemesi sonucu yayından kaldırılmıştır. Gerekçe: ${reasonText}`
+    );
+    pushHostAlert(listing.host_id, {
+      listingId: listing.id,
+      listingTitle: listing.title,
+      action: 'removed',
+      warningNumber: nextWarnings,
+      reasons: cleanReasons,
+      customNote: cleanNote,
+      summary: removalNote,
+      createdAt: nowIso
+    });
+    exportReadableDatabaseFiles();
+    return {
+      status: 200,
+      data: {
+        message: `"${listing.title}" ilanı seçilen gerekçelerle yayından kaldırıldı ve ev sahibinin giriş ekranına bildirim gönderildi.`,
+        action: 'removed',
+        warningCount: nextWarnings
+      }
+    };
+  }
+
+  const modNote = `⚠️ RESMİ KALİTE İHTARI (#${nextWarnings}): ${reasonText}`;
+  history.unshift({
+    date: nowIso,
+    action: 'admin_warning',
+    warningNumber: nextWarnings,
+    reasons: cleanReasons,
+    customNote: cleanNote,
+    note: modNote
+  });
+  db.prepare(`
+    UPDATE listings SET warning_count = ?, warning_history_json = ?, moderation_note = ? WHERE id = ?
+  `).run(nextWarnings, JSON.stringify(history), modNote, Number(listingId));
+
+  sendSystemWarningMessageToHost(
+    listingId,
+    listing.host_id,
+    `⚠️ StayNova Resmi Kalite İhtarı (#${nextWarnings}): "${listing.title}" ilanınız hakkında yönetici ihtarı düzenlenmiştir. Gerekçe: ${reasonText}. Lütfen eksiklikleri en kısa sürede gideriniz.`
+  );
+  pushHostAlert(listing.host_id, {
+    listingId: listing.id,
+    listingTitle: listing.title,
+    action: 'warning',
+    warningNumber: nextWarnings,
+    reasons: cleanReasons,
+    customNote: cleanNote,
+    summary: modNote,
+    createdAt: nowIso
+  });
+  exportReadableDatabaseFiles();
+  return {
+    status: 200,
+    data: {
+      message: `"${listing.title}" ilanı için #${nextWarnings} numaralı ihtar kaydedildi ve ev sahibinin giriş ekranına bildirim gönderildi.`,
+      action: 'warning',
+      warningCount: nextWarnings
+    }
+  };
+}
+
 const reviewService = {
   evaluateListingQualityAndWarnings,
+  executeAdminListingQualityAction,
+  pushHostAlert,
 
   submitReview(authUser, body) {
     const {
