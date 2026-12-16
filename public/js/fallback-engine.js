@@ -95,6 +95,104 @@
         preferences: { ...defaultPrefs },
         status: 'suspended',
         createdAt: '2026-05-12T16:40:00Z'
+      },
+      {
+        id: 7,
+        name: 'Deniz Aydın',
+        email: 'deniz.aydin@staynova.com',
+        password: 'Deniz2026!',
+        role: 'guest',
+        phone: '+90 532 614 88 21',
+        avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=300&q=80',
+        bio: 'Fotoğrafçı ve hafta sonu doğa rotaları tutkunu. Ege kıyıları ve Karadeniz yaylalarını keşfetmeyi seviyorum.',
+        city: 'İzmir',
+        preferences: { ...defaultPrefs },
+        status: 'active',
+        createdAt: '2026-06-02T09:30:00Z'
+      },
+      {
+        id: 8,
+        name: 'Caner Koç',
+        email: 'caner.koc@staynova.com',
+        password: 'Caner2026!',
+        role: 'host',
+        phone: '+90 541 725 34 19',
+        avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=300&q=80',
+        bio: 'Fethiye ve Göcek bölgesinde butik taş ev ve deniz manzaralı yazlık mülk işletmecisiyim.',
+        city: 'Muğla',
+        preferences: { ...defaultPrefs },
+        status: 'active',
+        createdAt: '2026-06-14T11:15:00Z'
+      },
+      {
+        id: 9,
+        name: 'Selin Öztürk',
+        email: 'selin.ozturk@staynova.com',
+        password: 'Selin2026!',
+        role: 'guest',
+        phone: '+90 536 482 11 04',
+        avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=300&q=80',
+        bio: 'İç mimar ve gastronomi gezgini. Tarihi dokusu korunmuş butik konaklamaları tercih ediyorum.',
+        city: 'Ankara',
+        preferences: { ...defaultPrefs },
+        status: 'active',
+        createdAt: '2026-07-05T14:45:00Z'
+      },
+      {
+        id: 10,
+        name: 'Emre Yıldız',
+        email: 'emre.yildiz@staynova.com',
+        password: 'Emre2026!',
+        role: 'host',
+        phone: '+90 538 910 56 72',
+        avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=300&q=80',
+        bio: 'Kapadokya Ürgüp ve Avanos bölgesinde teraslı mağara süitleri ve butik otel odaları yönetiyorum.',
+        city: 'Nevşehir',
+        preferences: { ...defaultPrefs },
+        status: 'active',
+        createdAt: '2026-07-19T08:20:00Z'
+      },
+      {
+        id: 11,
+        name: 'Ayşe Karahan',
+        email: 'ayse.karahan@staynova.com',
+        password: 'Ayse2026!',
+        role: 'guest',
+        phone: '+90 545 309 47 65',
+        avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=300&q=80',
+        bio: 'Akademisyen ve aile tatili planlayıcısı. Geniş bahçeli ve çocuk dostu evleri tercih ediyorum.',
+        city: 'Antalya',
+        preferences: { ...defaultPrefs },
+        status: 'active',
+        createdAt: '2026-08-11T16:10:00Z'
+      },
+      {
+        id: 12,
+        name: 'Kaan Polat',
+        email: 'kaan.polat@staynova.com',
+        password: 'Kaan2026!',
+        role: 'guest',
+        phone: '+90 539 218 93 40',
+        avatar: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=300&q=80',
+        bio: 'Ürün tasarımcısı ve uzaktan çalışan gezgin. Şehir içi modern loft dairelerde konaklamayı seviyorum.',
+        city: 'İstanbul',
+        preferences: { ...defaultPrefs },
+        status: 'active',
+        createdAt: '2026-09-03T12:00:00Z'
+      },
+      {
+        id: 13,
+        name: 'Derya Aksoy',
+        email: 'derya.aksoy@staynova.com',
+        password: 'Derya2026!',
+        role: 'host',
+        phone: '+90 542 867 15 29',
+        avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=300&q=80',
+        bio: 'Doğu Karadeniz yaylalarında ahşap dağ evleri ve şömineli bungalov işletmecisiyim.',
+        city: 'Rize',
+        preferences: { ...defaultPrefs },
+        status: 'active',
+        createdAt: '2026-09-21T10:05:00Z'
       }
     ];
 
@@ -767,6 +865,10 @@
         cleanlinessRating: 5,
         locationRating: 5,
         communicationRating: 5,
+        accuracyRating: 5,
+        checkinRating: 5,
+        valueRating: 5,
+        safetyRating: 5,
         overallRating: 5.0,
         comment: 'Kaş\'taki en huzurlu tatilimizi burada geçirdik! Sabahları deniz esintisiyle uyanıp sonsuzluk havuzunda yüzmek eşsizdi. Evin her köşesi pırıl pırıl, mutfak gereçleri eksiksizdi. Kerem Bey\'in koy ve restoran önerileri tatilimize ayrı bir keyif kattı.',
         hostReply: 'Elif Hanım bu içten değerlendirmeniz bizi çok mutlu etti, Kaş\'ta kapımız size her zaman açık!',
@@ -782,6 +884,10 @@
         cleanlinessRating: 5,
         locationRating: 5,
         communicationRating: 5,
+        accuracyRating: 5,
+        checkinRating: 5,
+        valueRating: 5,
+        safetyRating: 5,
         overallRating: 5.0,
         comment: 'Gün doğumunda onlarca sıcak hava balonunu kendi özel terasımızdan izlemek rüya gibiydi. Doğal kaya odanın sıcak atmosferi, taş jakuzisi ve yöresel serpme kahvaltısı beklentimizin çok üzerindeydi.',
         hostReply: 'Güzel sözleriniz için çok teşekkürler Mert Bey, Kapadokya\'nın büyülü sabahlarında sizi tekrar ağırlamak isteriz!',
@@ -797,6 +903,10 @@
         cleanlinessRating: 5,
         locationRating: 5,
         communicationRating: 5,
+        accuracyRating: 5,
+        checkinRating: 5,
+        valueRating: 5,
+        safetyRating: 5,
         overallRating: 5.0,
         comment: 'İş seyahatim boyunca ev konforunda çalıştım. Fiber internet hızı kesintisizdi, akşamları ise çatı terasından Galata Kulesi ve Haliç manzarasına karşı dinlenmek harikaydı. Konumu sayesinde her yere yürüyerek ulaşabildim.',
         hostReply: 'Mert Bey misafirliğiniz ve nazik yorumunuz için teşekkür ederiz, İstanbul\'a yolunuz düştüğünde yine bekleriz!',
@@ -812,6 +922,10 @@
         cleanlinessRating: 5,
         locationRating: 4,
         communicationRating: 5,
+        accuracyRating: 5,
+        checkinRating: 5,
+        valueRating: 4,
+        safetyRating: 5,
         overallRating: 4.7,
         comment: 'Kış soğuğunda 32 derecelik ısıtmalı havuza girmek ve akşam odun şöminesi başında vakit geçirmek terapi gibiydi. Orman içinde tamamen izole, tertemiz ve huzurlu bir hafta sonu oldu.',
         hostReply: 'Güzel yorumunuz için çok teşekkür ederiz Mert Bey, dört mevsim doğayla buluşmak için tekrar bekleriz!',
@@ -827,6 +941,10 @@
         cleanlinessRating: 5,
         locationRating: 5,
         communicationRating: 4,
+        accuracyRating: 5,
+        checkinRating: 5,
+        valueRating: 4,
+        safetyRating: 5,
         overallRating: 4.7,
         comment: 'Yalıkavak Marina\'ya bu kadar yakın olup aynı zamanda sakin bir özel iskeleye sahip olması müthiş. Odaların bohem Ege tasarımı çok zarif, sabah serpme kahvaltısı taze ve bol çeşitliydi.',
         hostReply: 'Bodrum\'daki konaklamanızdan memnun kalmanıza çok sevindik Elif Hanım, yaz sezonunda yeniden görüşmek üzere!',
@@ -842,6 +960,10 @@
         cleanlinessRating: 5,
         locationRating: 5,
         communicationRating: 5,
+        accuracyRating: 5,
+        checkinRating: 5,
+        valueRating: 5,
+        safetyRating: 5,
         overallRating: 5.0,
         comment: 'Paris\'in en keyifli sokağında, terasından Eyfel Kulesi\'nin gece ışıklarını izleyerek kahve içmek unutulmazdı. Haussmann mimarisinin modern dokunuşlarla birleşimi gerçekten göz alıcı.',
         hostReply: 'Paris dairemizi beğendiğiniz için çok teşekkürler Mert Bey!',
@@ -857,6 +979,10 @@
         cleanlinessRating: 1,
         locationRating: 3,
         communicationRating: 1,
+        accuracyRating: 2,
+        checkinRating: 2,
+        valueRating: 1,
+        safetyRating: 2,
         overallRating: 1.7,
         comment: 'Ücretsiz tatil kuponu ve ucuz bilet kazanmak için profilimdeki bağlantıya tıklayın: www.sahte-kampanya-linki.xyz!',
         hostReply: '',
@@ -1066,8 +1192,9 @@
         }
       });
     }
-    // Mevcut yerel veritabanında yeni eklenen küresel dünya ilanları eksikse otomatik senkronize et
-    const initialListings = getInitialLocalDb().listings;
+    // Mevcut yerel veritabanında yeni eklenen küresel dünya ilanları ve örnek kullanıcılar eksikse otomatik senkronize et
+    const freshSeed = getInitialLocalDb();
+    const initialListings = freshSeed.listings;
     const existingIds = new Set((dbObj.listings || []).map(l => l.id));
     initialListings.forEach(initL => {
       if (!existingIds.has(initL.id)) {
@@ -1076,40 +1203,85 @@
       }
     });
 
-    // Kullanıcı tarafından sonradan eklenen ilanlarda (id > 1000) yanlışlıkla admin (id: 3) atanmışsa
-    // veya admin panelinden açıkça onaylanmadan aktif olmuşsa düzelt
-    let activeHostId = 2;
-    let hasLoggedHost = false;
-    try {
-      const jwtRaw = localStorage.getItem('staynova_jwt');
-      if (jwtRaw) {
-        const pStr = jwtRaw.split('.')[1];
-        if (pStr) {
-          const b64 = pStr.replace(/-/g, '+').replace(/_/g, '/');
-          const pObj = JSON.parse(decodeURIComponent(escape(atob(b64))));
-          const uid = Number(pObj.id !== undefined ? pObj.id : pObj.sub);
-          const uMatch = (dbObj.users || []).find(u => Number(u.id) === uid);
-          if (uMatch && uMatch.role === 'host') {
-            activeHostId = Number(uMatch.id);
-            hasLoggedHost = true;
-          }
+    const existingUserEmails = new Set((dbObj.users || []).map(u => String(u.email || '').toLowerCase()));
+    const existingUserIds = new Set((dbObj.users || []).map(u => Number(u.id)));
+    (freshSeed.users || []).forEach(initU => {
+      const emailLow = String(initU.email || '').toLowerCase();
+      if (!existingUserEmails.has(emailLow)) {
+        const cloned = { ...initU };
+        if (existingUserIds.has(Number(cloned.id))) {
+          cloned.id = Math.max(100, ...Array.from(existingUserIds)) + 1;
         }
+        dbObj.users.push(cloned);
+        existingUserEmails.add(emailLow);
+        existingUserIds.add(Number(cloned.id));
+        hasChanges = true;
       }
-    } catch (_) {}
+    });
 
+    // Tek seferlik kesin sahiplik onarımı (V2):
+    // Eski sürümdeki hata nedeniyle sonradan eklenen (id > 1000) ilanlar, giriş yapan
+    // Derya Aksoy (id: 13), Caner Koç (id: 8), Emre Yıldız (id: 10) veya yeni kayıtlı
+    // kullanıcıların (Can Kaya vb.) üzerine yazılmıştı. Bu migration tüm bozuk kayıtları
+    // bir defaya mahsus gerçek sahibi Elif Kaya'ya (id: 1) geri iade eder ve sabit ilanların
+    // sahipliğini korur. Bundan sonra hiçbir giriş/oturum başka kullanıcının ilanına dokunmaz.
+    if (!dbObj.listingOwnershipFixedV2 && Array.isArray(dbObj.listings)) {
+      const usersList = dbObj.users || [];
+      const fallbackOwner = usersList.find(u => Number(u.id) === 1) ? 1 : 2;
+      const seedHostMap = new Map((freshSeed.listings || []).map(sl => [Number(sl.id), Number(sl.hostId)]));
+
+      dbObj.listings.forEach(l => {
+        const lid = Number(l.id);
+        if (seedHostMap.has(lid)) {
+          const canonicalHostId = seedHostMap.get(lid);
+          if (Number(l.hostId) !== canonicalHostId) {
+            l.hostId = canonicalHostId;
+            hasChanges = true;
+          }
+          l.ownershipVerifiedV2 = true;
+          return;
+        }
+        if (lid > 1000 && !l.ownershipVerifiedV2) {
+          const hid = Number(l.hostId);
+          const assignedHost = usersList.find(u => Number(u.id) === hid);
+          // Eski hata nedeniyle 7..13 arası yeni seed kullanıcılara, admine (3) veya sonradan
+          // kayıt olan kullanıcılara (> 1000) yanlışlıkla geçen önceki ilanları Elif Kaya'ya (1) iade et
+          if (!assignedHost || hid === 3 || hid >= 7 || !hid) {
+            l.hostId = fallbackOwner;
+            l.createdByUserId = fallbackOwner;
+            hasChanges = true;
+          } else {
+            l.createdByUserId = hid;
+            hasChanges = true;
+          }
+          l.ownershipVerifiedV2 = true;
+          hasChanges = true;
+        }
+      });
+      dbObj.listingOwnershipFixedV1 = true;
+      dbObj.listingOwnershipFixedV2 = true;
+      hasChanges = true;
+    }
+
+    // Yalnızca admin onayı olmayan yeni ilanların moderasyon durumunu koru (hostId asla değiştirilmez!)
     if (Array.isArray(dbObj.listings)) {
       dbObj.listings.forEach(l => {
-        if (Number(l.id) > 1000) {
-          if ((hasLoggedHost && Number(l.hostId) !== Number(activeHostId)) || Number(l.hostId) === 3 || !l.hostId) {
-            l.hostId = activeHostId;
-            hasChanges = true;
-          }
-          if (l.status === 'active' && !l.adminApproved) {
-            l.status = 'pending_approval';
-            l.moderationNote = 'Moderasyon onayı bekleniyor.';
-            hasChanges = true;
-          }
+        if (Number(l.id) > 1000 && l.status === 'active' && !l.adminApproved) {
+          l.status = 'pending_approval';
+          l.moderationNote = 'Moderasyon onayı bekleniyor.';
+          hasChanges = true;
         }
+      });
+    }
+
+    // Yorumlarda 4 yeni kritik puan kriteri (Doğruluk, Giriş Kolaylığı, Fiyat/Performans, Güvenlik) eksikse tamamla
+    if (Array.isArray(dbObj.reviews)) {
+      dbObj.reviews.forEach(rv => {
+        const isLow = Number(rv.overallRating || 5) < 2.5;
+        if (rv.accuracyRating === undefined) { rv.accuracyRating = isLow ? 2 : 5; hasChanges = true; }
+        if (rv.checkinRating === undefined) { rv.checkinRating = isLow ? 2 : 5; hasChanges = true; }
+        if (rv.valueRating === undefined) { rv.valueRating = isLow ? 1 : (Number(rv.overallRating || 5) < 4.9 ? 4 : 5); hasChanges = true; }
+        if (rv.safetyRating === undefined) { rv.safetyRating = isLow ? 2 : 5; hasChanges = true; }
       });
     }
 
@@ -1117,6 +1289,105 @@
       saveLocalDb(dbObj);
     }
     return dbObj;
+  }
+
+  const LOCAL_RATING_CRITERIA = [
+    { key: 'cleanlinessRating', label: 'Temizlik' },
+    { key: 'locationRating', label: 'Konum' },
+    { key: 'communicationRating', label: 'İletişim' },
+    { key: 'accuracyRating', label: 'Doğruluk' },
+    { key: 'checkinRating', label: 'Giriş Kolaylığı' },
+    { key: 'valueRating', label: 'Fiyat / Performans' },
+    { key: 'safetyRating', label: 'Güvenlik' }
+  ];
+
+  function evaluateLocalListingQuality(dbObj, listingId, triggerReview = null) {
+    const THRESHOLD = 2.5;
+    const l = (dbObj.listings || []).find(item => Number(item.id) === Number(listingId));
+    if (!l) return { triggered: false };
+    const revs = (dbObj.reviews || []).filter(rv => Number(rv.listingId) === Number(listingId) && rv.status !== 'removed');
+    if (!revs.length) return { triggered: false };
+
+    const lowCriteria = [];
+    LOCAL_RATING_CRITERIA.forEach(c => {
+      const avg = Number((revs.reduce((s, r) => s + Number(r[c.key] !== undefined ? r[c.key] : 5), 0) / revs.length).toFixed(2));
+      if (avg < THRESHOLD) lowCriteria.push({ key: c.key, label: c.label, avg });
+    });
+    const overallAvg = Number((revs.reduce((s, r) => s + Number(r.overallRating || 5), 0) / revs.length).toFixed(2));
+
+    const triggerLow = [];
+    if (triggerReview) {
+      LOCAL_RATING_CRITERIA.forEach(c => {
+        const v = Number(triggerReview[c.key] !== undefined ? triggerReview[c.key] : 5);
+        if (v < THRESHOLD) triggerLow.push({ key: c.key, label: c.label, avg: v });
+      });
+    }
+
+    const effectiveLow = lowCriteria.length > 0
+      ? lowCriteria
+      : ((triggerReview && (Number(triggerReview.overallRating || 5) < THRESHOLD || triggerLow.length >= 2)) ? triggerLow : []);
+
+    if (effectiveLow.length === 0 && overallAvg >= THRESHOLD) {
+      return { triggered: false, overallAvg };
+    }
+
+    const criteriaSummary = effectiveLow.length > 0
+      ? effectiveLow.map(x => `${x.label} (${x.avg} ★)`).join(', ')
+      : `Genel Ortalama (${overallAvg} ★)`;
+
+    if (!Array.isArray(l.warningHistory)) l.warningHistory = [];
+    const prevWarnings = Number(l.warningCount || 0);
+    const nextWarnings = prevWarnings + 1;
+    const nowIso = new Date().toISOString();
+    const adminId = 3;
+    const hostId = Number(l.hostId || 2);
+    const threadKey = `listing_${l.id}_u_${Math.min(adminId, hostId)}_${Math.max(adminId, hostId)}`;
+
+    if (prevWarnings === 0) {
+      const modNote = `⚠️ OTOMATİK KALİTE İHTARI (#1): ${criteriaSummary} puanı 2,5 yıldızın altında tespit edildi. Aynı şikayetlerin tekrarı halinde ilan otomatik olarak yayından kaldırılacaktır.`;
+      l.warningCount = nextWarnings;
+      l.moderationNote = modNote;
+      l.warningHistory.unshift({ date: nowIso, action: 'warning', warningNumber: nextWarnings, overallAvg, lowCriteria: effectiveLow, note: modNote });
+      if (hostId !== adminId) {
+        dbObj.messages.push({
+          id: Date.now() + 2,
+          threadKey,
+          listingId: l.id,
+          senderId: adminId,
+          receiverId: hostId,
+          content: `⚠️ StayNova Otomatik Kalite İhtarı (#1): "${l.title}" ilanınızda [${criteriaSummary}] puanları 2,5 yıldız eşiğinin altına düşmüştür. Lütfen eksiklikleri gideriniz; aynı şikayet ve düşük puanların tekrarlanması durumunda ilanınız sistem tarafından otomatik olarak yayından kaldırılacaktır.`,
+          isRead: false,
+          archivedBySender: false,
+          archivedByReceiver: false,
+          createdAt: nowIso
+        });
+      }
+      saveLocalDb(dbObj);
+      return { triggered: true, action: 'warning', warningCount: nextWarnings, criteriaSummary, message: modNote };
+    }
+
+    const removalNote = `🚫 OTOMATİK YAYINDAN KALDIRILDI (${nextWarnings}. İhlal): Tekrarlanan düşük puanlı şikayetler (< 2,5 ★ — ${criteriaSummary}) nedeniyle ilanınız sistem tarafından otomatik olarak yayından kaldırıldı.`;
+    l.status = 'rejected';
+    l.adminApproved = false;
+    l.warningCount = nextWarnings;
+    l.moderationNote = removalNote;
+    l.warningHistory.unshift({ date: nowIso, action: 'auto_removed', warningNumber: nextWarnings, overallAvg, lowCriteria: effectiveLow, note: removalNote });
+    if (hostId !== adminId) {
+      dbObj.messages.push({
+        id: Date.now() + 3,
+        threadKey,
+        listingId: l.id,
+        senderId: adminId,
+        receiverId: hostId,
+        content: `🚫 StayNova Otomatik İlan Kaldırma Bildirimi: "${l.title}" ilanınız daha önce kalite ihtarı almasına rağmen tekrar [${criteriaSummary}] kapsamında 2,5 yıldız altında şikayet aldığı için otomatik olarak yayından kaldırılmıştır.`,
+        isRead: false,
+        archivedBySender: false,
+        archivedByReceiver: false,
+        createdAt: nowIso
+      });
+    }
+    saveLocalDb(dbObj);
+    return { triggered: true, action: 'auto_removed', warningCount: nextWarnings, criteriaSummary, message: removalNote };
   }
 
   function saveLocalDb(dbObj) {
@@ -1139,7 +1410,7 @@
   }
 
   function enrichLocalListing(dbObj, l) {
-    const host = dbObj.users.find(u => u.id === l.hostId) || dbObj.users[1];
+    const host = dbObj.users.find(u => Number(u.id) === Number(l.hostId)) || dbObj.users[1];
     const revs = dbObj.reviews.filter(rv => rv.listingId === l.id && rv.status === 'approved');
     const bookedSet = new Set();
     dbObj.reservations
@@ -1150,10 +1421,14 @@
     const blockedDates = l.blockedDates || [];
     const coverPhoto = ((l.photos || []).find(p => p.isCover) || (l.photos || [])[0] || { url: '' }).url;
 
-    const cAvg = revs.length ? Number((revs.reduce((s, r) => s + r.cleanlinessRating, 0) / revs.length).toFixed(2)) : 0;
-    const lAvg = revs.length ? Number((revs.reduce((s, r) => s + r.locationRating, 0) / revs.length).toFixed(2)) : 0;
-    const comAvg = revs.length ? Number((revs.reduce((s, r) => s + r.communicationRating, 0) / revs.length).toFixed(2)) : 0;
-    const oAvg = revs.length ? Number((revs.reduce((s, r) => s + r.overallRating, 0) / revs.length).toFixed(2)) : 0;
+    const cAvg = revs.length ? Number((revs.reduce((s, r) => s + Number(r.cleanlinessRating || 5), 0) / revs.length).toFixed(2)) : 0;
+    const lAvg = revs.length ? Number((revs.reduce((s, r) => s + Number(r.locationRating || 5), 0) / revs.length).toFixed(2)) : 0;
+    const comAvg = revs.length ? Number((revs.reduce((s, r) => s + Number(r.communicationRating || 5), 0) / revs.length).toFixed(2)) : 0;
+    const accAvg = revs.length ? Number((revs.reduce((s, r) => s + Number(r.accuracyRating !== undefined ? r.accuracyRating : 5), 0) / revs.length).toFixed(2)) : 0;
+    const chkAvg = revs.length ? Number((revs.reduce((s, r) => s + Number(r.checkinRating !== undefined ? r.checkinRating : 5), 0) / revs.length).toFixed(2)) : 0;
+    const valAvg = revs.length ? Number((revs.reduce((s, r) => s + Number(r.valueRating !== undefined ? r.valueRating : 5), 0) / revs.length).toFixed(2)) : 0;
+    const safAvg = revs.length ? Number((revs.reduce((s, r) => s + Number(r.safetyRating !== undefined ? r.safetyRating : 5), 0) / revs.length).toFixed(2)) : 0;
+    const oAvg = revs.length ? Number((revs.reduce((s, r) => s + Number(r.overallRating || 5), 0) / revs.length).toFixed(2)) : 0;
 
     return {
       ...l,
@@ -1162,12 +1437,31 @@
       bookedDates,
       unavailableDates: Array.from(new Set([...blockedDates, ...bookedDates])).sort(),
       maxGuests: l.maxAdults + l.maxChildren,
+      warningCount: Number(l.warningCount || 0),
+      warningHistory: Array.isArray(l.warningHistory) ? l.warningHistory : [],
       rating: oAvg,
       reviewCount: revs.length,
-      ratingBreakdown: { cleanliness: cAvg, location: lAvg, communication: comAvg, overall: oAvg },
+      ratingBreakdown: {
+        cleanliness: cAvg,
+        location: lAvg,
+        communication: comAvg,
+        accuracy: accAvg,
+        checkin: chkAvg,
+        value: valAvg,
+        safety: safAvg,
+        overall: oAvg
+      },
       reviews: revs.map(rv => {
-        const g = dbObj.users.find(u => u.id === rv.guestId) || dbObj.users[0];
-        return { ...rv, guestName: g.name, guestAvatar: g.avatar };
+        const g = dbObj.users.find(u => Number(u.id) === Number(rv.guestId)) || dbObj.users[0];
+        return {
+          ...rv,
+          accuracyRating: rv.accuracyRating !== undefined ? rv.accuracyRating : 5,
+          checkinRating: rv.checkinRating !== undefined ? rv.checkinRating : 5,
+          valueRating: rv.valueRating !== undefined ? rv.valueRating : 5,
+          safetyRating: rv.safetyRating !== undefined ? rv.safetyRating : 5,
+          guestName: g.name,
+          guestAvatar: g.avatar
+        };
       })
     };
   }
@@ -1321,13 +1615,11 @@
       if (!u || (u.password && u.password !== String(body.password))) {
         throw new Error('E-posta adresi veya şifre hatalı.');
       }
-      if (body.expectedRole && u.role !== body.expectedRole) {
-        const roleNames = {
-          guest: 'Misafir (Konuk)',
-          host: 'Ev Sahibi / Otel İşletmesi',
-          admin: 'Sistem Yöneticisi (Admin)'
-        };
-        throw new Error(`Bu giriş bölümü yalnızca ${roleNames[body.expectedRole] || body.expectedRole} hesapları içindir. Hesabınızın rolü (${roleNames[u.role] || u.role}) bu giriş kapısıyla uyuşmuyor.`);
+      if (body.expectedRole === 'admin' && u.role !== 'admin') {
+        throw new Error('Bu giriş bölümü yalnızca Sistem Yöneticisi (Admin) hesapları içindir.');
+      }
+      if (body.expectedRole !== 'admin' && u.role === 'admin') {
+        throw new Error('Yönetici hesapları yalnızca Gizli Yönetim Portalı (/yonetim-paneli) üzerinden giriş yapabilir.');
       }
       if (u.status === 'banned') {
         const err = new Error('Hesabınız sistem yöneticisi tarafından kalıcı olarak engellenmiştir. Bu hesapla giriş yapılamaz; devam etmek için lütfen yeniden kayıt olunuz.');
@@ -1348,8 +1640,87 @@
       return { message: 'Giriş başarılı.', token, jwtInfo, user: u };
     }
 
+    if (pathname === '/api/auth/register/send-code' && method === 'POST') {
+      const name = String(body.name || '').trim();
+      const normalizedEmail = String(body.email || '').trim().toLowerCase();
+      const phone = String(body.phone || '').trim();
+      const password = String(body.password || '');
+      const safeChannel = body.channel === 'sms' ? 'sms' : 'email';
+
+      if (!name || !normalizedEmail || !password) {
+        throw new Error('Ad Soyad, E-posta ve Şifre alanları zorunludur.');
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+        throw new Error('Lütfen geçerli bir e-posta adresi giriniz.');
+      }
+      if (password.length < 6) {
+        throw new Error('Şifre en az 6 karakter olmalıdır.');
+      }
+      const phoneDigits = phone.replace(/\D+/g, '');
+      if (safeChannel === 'sms' && phoneDigits.length < 10) {
+        throw new Error('SMS doğrulaması için en az 10 haneli geçerli bir telefon numarası giriniz.');
+      }
+      const existing = dbObj.users.find(item => String(item.email || '').toLowerCase() === normalizedEmail);
+      if (existing && existing.status !== 'banned') {
+        throw new Error('Bu e-posta adresi ile kayıtlı bir hesap zaten mevcut.');
+      }
+
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      const expiresInSeconds = 300;
+      const [localPart, domainPart] = normalizedEmail.split('@');
+      const maskedEmail = domainPart
+        ? `${localPart.length <= 2 ? localPart.charAt(0) : `${localPart.slice(0, 2)}***${localPart.slice(-1)}`}@${domainPart}`
+        : normalizedEmail;
+      const maskedPhone = phoneDigits.length >= 6
+        ? `${phoneDigits.slice(0, 4)} *** ** ${phoneDigits.slice(-2)}`
+        : phone;
+      const destinationMasked = safeChannel === 'sms' ? maskedPhone : maskedEmail;
+
+      if (!dbObj.pendingRegisterOtps) dbObj.pendingRegisterOtps = {};
+      dbObj.pendingRegisterOtps[normalizedEmail] = {
+        code,
+        channel: safeChannel,
+        destinationMasked,
+        expiresAt: Date.now() + expiresInSeconds * 1000,
+        attempts: 0
+      };
+      saveLocalDb(dbObj);
+
+      return {
+        message: safeChannel === 'sms'
+          ? `6 haneli doğrulama kodu ${destinationMasked} numaralı telefonunuza gönderildi.`
+          : `6 haneli doğrulama kodu ${destinationMasked} e-posta adresinize gönderildi.`,
+        channel: safeChannel,
+        destinationMasked,
+        expiresInSeconds,
+        demoCode: code
+      };
+    }
+
     if (pathname === '/api/auth/register' && method === 'POST') {
       const normalizedEmail = String(body.email || '').trim().toLowerCase();
+      const otps = dbObj.pendingRegisterOtps || {};
+      const otpRecord = otps[normalizedEmail];
+      if (!otpRecord) {
+        throw new Error('Kayıt olmak için önce e-posta veya telefonunuza doğrulama kodu göndermelisiniz.');
+      }
+      if (Date.now() > Number(otpRecord.expiresAt || 0)) {
+        delete otps[normalizedEmail];
+        saveLocalDb(dbObj);
+        throw new Error('Doğrulama kodunun süresi doldu. Lütfen yeni kod isteyiniz.');
+      }
+      if (!body.verificationCode || String(body.verificationCode).trim() !== String(otpRecord.code)) {
+        otpRecord.attempts = Number(otpRecord.attempts || 0) + 1;
+        if (otpRecord.attempts >= 5) {
+          delete otps[normalizedEmail];
+          saveLocalDb(dbObj);
+          throw new Error('Çok fazla hatalı kod denemesi yapıldı. Lütfen yeni doğrulama kodu isteyiniz.');
+        }
+        saveLocalDb(dbObj);
+        throw new Error('Girdiğiniz 6 haneli doğrulama kodu hatalı. Lütfen kontrol edip tekrar deneyiniz.');
+      }
+      delete otps[normalizedEmail];
+
       const existingIdx = dbObj.users.findIndex(item => String(item.email || '').toLowerCase() === normalizedEmail);
       if (existingIdx >= 0) {
         if (dbObj.users[existingIdx].status === 'banned') {
@@ -1389,17 +1760,32 @@
     }
 
     if (pathname === '/api/users/profile' && method === 'PUT') {
+      const prevRole = currentUser.role;
+      const nextRole = body.role && ['guest', 'host'].includes(body.role) && currentUser.role !== 'admin'
+        ? body.role
+        : currentUser.role;
       Object.assign(currentUser, {
         name: body.name || currentUser.name,
         phone: body.phone !== undefined ? body.phone : currentUser.phone,
         city: body.city || currentUser.city,
         avatar: body.avatar || currentUser.avatar,
         bio: body.bio !== undefined ? body.bio : currentUser.bio,
+        role: nextRole,
         preferences: { ...(currentUser.preferences || {}), ...(body.preferences || {}) }
       });
       saveLocalDb(dbObj);
-      const { token } = makeFakeJwt(currentUser);
-      return { message: 'Profil güncellendi.', user: currentUser, token };
+      const { token, jwtInfo } = makeFakeJwt(currentUser);
+      const roleChanged = Boolean(body.role && nextRole !== prevRole);
+      return {
+        message: roleChanged
+          ? (nextRole === 'host'
+            ? 'Ev Sahibi moduna geçildi! İlan Yönetimi sekmesi aktif edildi.'
+            : 'Misafir moduna geçildi!')
+          : 'Profil güncellendi.',
+        user: currentUser,
+        token,
+        jwtInfo
+      };
     }
 
     if (pathname === '/api/users/password') {
@@ -1449,21 +1835,28 @@
 
     if (pathname.startsWith('/api/listings/') && method === 'GET') {
       const id = Number(pathname.split('/')[3]);
-      const l = dbObj.listings.find(item => item.id === id);
+      const l = dbObj.listings.find(item => Number(item.id) === id);
       return { listing: enrichLocalListing(dbObj, l) };
     }
 
     if (pathname === '/api/listings' && method === 'POST') {
+      if (!currentUser || !['host', 'admin'].includes(currentUser.role)) {
+        throw new Error('İlan oluşturmak için Ev Sahibi (Host) yetkisi gereklidir.');
+      }
+      if (Array.isArray(body.photos)) {
+        const localCount = body.photos.filter(p => p && (p.source === 'local' || String(p.url || '').startsWith('data:image/'))).length;
+        if (localCount > 10) {
+          throw new Error('Cihazınızdan en fazla 10 adet yerel fotoğraf yükleyebilirsiniz.');
+        }
+      }
       const catMap = { villa: 'Müstakil Villa', daire: 'Rezidans & Daire', otel_odasi: 'Butik Otel Odası', bungalov: 'Doğa & Bungalov', paylasimli_oda: 'Paylaşımlı Oda' };
-      const ownerId = Number(
-        body.hostId ||
-        (typeof app !== 'undefined' && app.state && app.state.user && app.state.user.id) ||
-        (currentUser && currentUser.role !== 'admin' ? currentUser.id : 2)
-      );
+      const ownerId = Number(currentUser.id);
       const newL = {
         ...body,
         id: Date.now(),
         hostId: ownerId,
+        createdByUserId: ownerId,
+        ownershipVerifiedV2: true,
         categoryLabel: catMap[body.propertyType] || 'Konaklama',
         lat: 36.8,
         lng: 30.7,
@@ -1481,18 +1874,42 @@
     }
 
     if (pathname.startsWith('/api/listings/') && method === 'PUT') {
-      const id = Number(pathname.split('/')[3]);
-      const idx = dbObj.listings.findIndex(item => item.id === id);
-      if (idx >= 0) {
-        dbObj.listings[idx] = { ...dbObj.listings[idx], ...body };
-        saveLocalDb(dbObj);
+      if (Array.isArray(body.photos)) {
+        const localCount = body.photos.filter(p => p && (p.source === 'local' || String(p.url || '').startsWith('data:image/'))).length;
+        if (localCount > 10) {
+          throw new Error('Cihazınızdan en fazla 10 adet yerel fotoğraf yükleyebilirsiniz.');
+        }
       }
+      const id = Number(pathname.split('/')[3]);
+      const idx = dbObj.listings.findIndex(item => Number(item.id) === id);
+      if (idx < 0) {
+        throw new Error('İlan bulunamadı.');
+      }
+      const existing = dbObj.listings[idx];
+      if (!currentUser || (Number(existing.hostId) !== Number(currentUser.id) && currentUser.role !== 'admin')) {
+        throw new Error('Bu ilanı düzenleme yetkiniz yok.');
+      }
+      const safeBody = { ...body };
+      delete safeBody.hostId;
+      delete safeBody.createdByUserId;
+      dbObj.listings[idx] = {
+        ...existing,
+        ...safeBody,
+        hostId: existing.hostId,
+        createdByUserId: existing.createdByUserId || existing.hostId,
+        ownershipVerifiedV2: true
+      };
+      saveLocalDb(dbObj);
       return { message: 'İlan güncellendi.', listing: enrichLocalListing(dbObj, dbObj.listings[idx]) };
     }
 
     if (pathname.startsWith('/api/listings/') && method === 'DELETE') {
       const id = Number(pathname.split('/')[3]);
-      dbObj.listings = dbObj.listings.filter(item => item.id !== id);
+      const existing = dbObj.listings.find(item => Number(item.id) === id);
+      if (existing && (!currentUser || (Number(existing.hostId) !== Number(currentUser.id) && currentUser.role !== 'admin'))) {
+        throw new Error('Bu ilanı silme yetkiniz yok.');
+      }
+      dbObj.listings = dbObj.listings.filter(item => Number(item.id) !== id);
       saveLocalDb(dbObj);
       return { message: 'İlan silindi.' };
     }
@@ -1535,17 +1952,34 @@
     if (pathname === '/api/reservations' && method === 'GET') {
       const mode = params.get('mode') || 'guest';
       let rows = dbObj.reservations.map(r => enrichLocalReservation(dbObj, r));
-      if (mode === 'host') rows = rows.filter(r => r.hostId === currentUser.id || currentUser.role === 'admin');
-      else rows = rows.filter(r => r.guestId === currentUser.id || currentUser.role === 'admin');
+      if (mode === 'host') rows = rows.filter(r => Number(r.hostId) === Number(currentUser.id) || currentUser.role === 'admin');
+      else rows = rows.filter(r => Number(r.guestId) === Number(currentUser.id) || currentUser.role === 'admin');
       return { reservations: rows };
     }
 
     if (pathname === '/api/reservations' && method === 'POST') {
+      const l = dbObj.listings.find(item => item.id === Number(body.listingId));
+      if (!l) {
+        throw new Error('İlan bulunamadı.');
+      }
+      if (currentUser && Number(l.hostId) === Number(currentUser.id)) {
+        throw new Error('Kendi ilanınıza rezervasyon yapamazsınız.');
+      }
       if (body.paymentDetails && body.paymentDetails.simulateFailure) {
         throw new Error('Banka provizyon reddi: Başarısız ödeme simülasyonu.');
       }
+      const pd = body.paymentDetails || {};
+      const iyz = pd.iyzicoResult || null;
+      const rawCardDigits = String(pd.cardNumber || '').replace(/\D+/g, '');
+      if (!iyz) {
+        if (rawCardDigits === '4111111111111129') throw new Error('iyzico: Kart limiti yetersiz, yetersiz bakiye (Kod: 10051)');
+        if (rawCardDigits === '4125111111111115') throw new Error('iyzico: Kartın son kullanma tarihi geçmiş (Kod: 10054)');
+        if (rawCardDigits === '4129111111111111') throw new Error('iyzico: Banka işlemi onaylamadı (Kod: 10005)');
+        if (rawCardDigits === '4124111111111116') throw new Error('iyzico: Geçersiz CVC güvenlik kodu (Kod: 10084)');
+      }
       const calc = handleLocalApi('/api/reservations/calculate', { method: 'POST', body: JSON.stringify(body) });
-      const l = dbObj.listings.find(item => item.id === Number(body.listingId));
+      const first4 = rawCardDigits.slice(0, 4) || '5526';
+      const last4 = rawCardDigits.slice(-4) || '0006';
       const newR = {
         id: Date.now(),
         reservationCode: `STN-2026-${Math.floor(1000 + Math.random() * 9000)}`,
@@ -1571,18 +2005,21 @@
         createdAt: new Date().toISOString(),
         payment: {
           id: Date.now() + 1,
-          transactionCode: `TRX-${Math.floor(100000 + Math.random() * 900000)}`,
+          transactionCode: (iyz && iyz.transactionCode) || `IYZ-DEMO-${Math.floor(100000 + Math.random() * 900000)}`,
           invoiceNo: `FAT2026000${Math.floor(200 + Math.random() * 799)}`,
           amount: calc.totalPrice,
           refundedAmount: 0,
           hostPayout: calc.hostNetPayout,
           platformCommission: calc.serviceFee,
           taxAmount: calc.taxAmount,
-          cardHolder: (body.paymentDetails && body.paymentDetails.cardHolder) || currentUser.name,
-          cardMasked: '5406 **** **** 4829',
-          cardBrand: 'Mastercard',
-          installments: Number((body.paymentDetails && body.paymentDetails.installments) || 1),
+          cardHolder: pd.cardHolder || currentUser.name,
+          cardMasked: (iyz && iyz.cardMasked) || `${first4} **** **** ${last4}`,
+          cardBrand: (iyz && iyz.cardBrand) || (first4.startsWith('4') ? 'Visa' : 'Mastercard'),
+          installments: Number((iyz && iyz.installment) || pd.installments || 1),
           paymentStatus: 'paid',
+          iyzicoPaymentId: (iyz && iyz.paymentId) || '',
+          iyzicoTransactionId: (iyz && iyz.paymentTransactionId) || '',
+          paymentProvider: (iyz && iyz.provider) || 'iyzico-demo',
           createdAt: new Date().toISOString()
         }
       };
@@ -1597,12 +2034,29 @@
       if (r) {
         r.status = body.status;
         if (body.status === 'cancelled') {
-          r.cancellationReason = body.reason || 'İptal edildi';
-          r.refundAmount = r.totalPrice;
+          const listing = dbObj.listings.find(item => item.id === r.listingId);
+          const policy = (listing && listing.cancellationPolicy) || 'esnek';
+          let refundRatio = 1.0;
+          if (currentUser && r.guestId === currentUser.id && currentUser.role !== 'admin') {
+            if (policy === 'esnek') refundRatio = 1.0;
+            else if (policy === 'orta') refundRatio = 0.75;
+            else if (policy === 'kati') refundRatio = 0.50;
+          }
+          const refundAmount = Math.round(Number(r.totalPrice || 0) * refundRatio);
+          const hostNetPayout = Math.max(0, Number(r.totalPrice || 0) - refundAmount);
+          r.cancellationReason = body.reason || `İptal Politikası (${policy.toUpperCase()}) kapsamında iptal edildi (%${Math.round(refundRatio * 100)} iade).`;
+          r.refundAmount = refundAmount;
+          r.hostNetPayout = hostNetPayout;
           if (r.payment) {
             r.payment.paymentStatus = 'refunded';
-            r.payment.refundedAmount = r.totalPrice;
+            r.payment.refundedAmount = refundAmount;
+            r.payment.hostPayout = hostNetPayout;
           }
+          saveLocalDb(dbObj);
+          return {
+            message: `Rezervasyon iptal edildi. Takvim otomatik olarak serbest bırakıldı ve ${refundAmount.toLocaleString('tr-TR')} ₺ iade işlemi başlatıldı.`,
+            reservation: enrichLocalReservation(dbObj, r)
+          };
         }
         saveLocalDb(dbObj);
       }
@@ -1614,8 +2068,8 @@
       if (!currentUser) {
         return { guestTransactions: [], hostTransactions: [], allTransactions: [] };
       }
-      const guestTransactions = all.filter(r => r.guestId === currentUser.id && r.payment);
-      const hostTransactions = all.filter(r => r.hostId === currentUser.id && r.payment);
+      const guestTransactions = all.filter(r => Number(r.guestId) === Number(currentUser.id) && r.payment);
+      const hostTransactions = all.filter(r => Number(r.hostId) === Number(currentUser.id) && r.payment);
       return {
         guestTransactions,
         hostTransactions,
@@ -1624,35 +2078,54 @@
     }
 
     if (pathname === '/api/reviews' && method === 'POST') {
-      const r = dbObj.reservations.find(item => item.id === Number(body.reservationId));
-      const overall = Number(((body.cleanlinessRating + body.locationRating + body.communicationRating) / 3).toFixed(1));
-      dbObj.reviews.unshift({
+      const r = dbObj.reservations.find(item => Number(item.id) === Number(body.reservationId));
+      const clamp = v => Math.min(5, Math.max(1, Number(v) || 5));
+      const cRate = clamp(body.cleanlinessRating);
+      const lRate = clamp(body.locationRating);
+      const comRate = clamp(body.communicationRating);
+      const accRate = clamp(body.accuracyRating);
+      const chkRate = clamp(body.checkinRating);
+      const valRate = clamp(body.valueRating);
+      const safRate = clamp(body.safetyRating);
+      const overall = Number(((cRate + lRate + comRate + accRate + chkRate + valRate + safRate) / 7).toFixed(1));
+      const newReview = {
         id: Date.now(),
         reservationId: r.id,
         listingId: r.listingId,
         guestId: currentUser.id,
-        cleanlinessRating: body.cleanlinessRating,
-        locationRating: body.locationRating,
-        communicationRating: body.communicationRating,
+        cleanlinessRating: cRate,
+        locationRating: lRate,
+        communicationRating: comRate,
+        accuracyRating: accRate,
+        checkinRating: chkRate,
+        valueRating: valRate,
+        safetyRating: safRate,
         overallRating: overall,
         comment: body.comment,
         hostReply: '',
         status: 'approved',
+        reportReason: '',
         createdAt: new Date().toISOString()
-      });
+      };
+      dbObj.reviews.unshift(newReview);
       saveLocalDb(dbObj);
-      return { message: 'Değerlendirmeniz yayınlandı!' };
+      const qRes = evaluateLocalListingQuality(dbObj, r.listingId, newReview);
+      return { message: 'Değerlendirmeniz ve puanlarınız başarıyla yayınlandı!', qualityAction: qRes };
     }
 
     if (pathname.startsWith('/api/reviews/') && pathname.endsWith('/report')) {
       const id = Number(pathname.split('/')[3]);
-      const rv = dbObj.reviews.find(item => item.id === id);
+      const rv = dbObj.reviews.find(item => Number(item.id) === id);
+      let qRes = { triggered: false };
       if (rv) {
         rv.status = 'flagged';
         rv.reportReason = body.reason;
         saveLocalDb(dbObj);
+        if (Number(rv.overallRating || 5) < 2.5) {
+          qRes = evaluateLocalListingQuality(dbObj, rv.listingId, rv);
+        }
       }
-      return { message: 'Yorum moderasyona bildirildi.' };
+      return { message: 'Yorum moderasyona bildirildi.', qualityAction: qRes };
     }
 
     if (pathname === '/api/messages' && method === 'GET') {
@@ -1921,11 +2394,28 @@
       return { message: 'Kullanıcı hesap durumu güncellendi.' };
     }
 
+    if (pathname.startsWith('/api/admin/listings/') && pathname.endsWith('/quality-check') && method === 'POST') {
+      const id = Number(pathname.split('/')[4]);
+      const qRes = evaluateLocalListingQuality(dbObj, id, null);
+      if (!qRes.triggered) {
+        return { message: 'Bu ilan 2,5 yıldız eşiğinin üzerinde; ihtar veya kaldırma gerekmiyor.', qualityAction: qRes };
+      }
+      return {
+        message: qRes.action === 'auto_removed'
+          ? `Tekrarlanan düşük puanlar (${qRes.criteriaSummary}) nedeniyle ilan otomatik olarak yayından kaldırıldı ve ev sahibine bildirildi.`
+          : `Düşük puanlar (${qRes.criteriaSummary}) nedeniyle ev sahibine otomatik kalite ihtarı (#${qRes.warningCount}) gönderildi.`,
+        qualityAction: qRes
+      };
+    }
+
     if (pathname.startsWith('/api/admin/listings/')) {
       const id = Number(pathname.split('/')[4]);
       const l = dbObj.listings.find(item => Number(item.id) === id);
       if (l) {
-        Object.assign(l, body);
+        const safeAdminBody = { ...body };
+        delete safeAdminBody.hostId;
+        delete safeAdminBody.createdByUserId;
+        Object.assign(l, safeAdminBody);
         l.adminApproved = body.status === 'active';
       }
       saveLocalDb(dbObj);

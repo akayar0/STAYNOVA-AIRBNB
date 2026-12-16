@@ -26,6 +26,13 @@ const reservationService = {
     }
     const listing = enrichListing(row);
 
+    if (Number(listing.hostId) === Number(authUser.id)) {
+      return {
+        status: 403,
+        data: { error: 'Kendi ilanınıza rezervasyon yapamazsınız.' }
+      };
+    }
+
     const calc = calculateDynamicPricing(listing, checkIn, checkOut, adults, children);
     if (!calc.valid) {
       return { status: 409, data: calc };
@@ -70,13 +77,15 @@ const reservationService = {
       createdAt: now
     });
 
-    const trxCode = `TRX-${Math.floor(100000 + Math.random() * 900000)}`;
+    const iyz = (paymentDetails && paymentDetails.iyzicoResult) || null;
+    const trxCode = (iyz && iyz.transactionCode) || `TRX-${Math.floor(100000 + Math.random() * 900000)}`;
     const invNo = `FAT2026000${Math.floor(200 + Math.random() * 799)}`;
-    const last4 = cardNumberRaw.slice(-4) || '4242';
-    const first4 = cardNumberRaw.slice(0, 4) || '5406';
-    const cardBrand = first4.startsWith('4') ? 'Visa' : 'Mastercard';
+    const last4 = cardNumberRaw.slice(-4) || '0006';
+    const first4 = cardNumberRaw.slice(0, 4) || '5526';
+    const cardBrand = (iyz && iyz.cardBrand) || (first4.startsWith('4') ? 'Visa' : 'Mastercard');
+    const cardMasked = (iyz && iyz.cardMasked) || `${first4} **** **** ${last4}`;
     const cardHolder = ((paymentDetails && paymentDetails.cardHolder) || authUser.name).toUpperCase();
-    const installments = Number((paymentDetails && paymentDetails.installments) || 1);
+    const installments = Number((iyz && iyz.installment) || (paymentDetails && paymentDetails.installments) || 1);
     const platformCommission = calc.totalPrice - calc.hostNetPayout - calc.taxAmount;
 
     paymentRepository.createPayment({
@@ -90,9 +99,12 @@ const reservationService = {
       platformCommission,
       taxAmount: calc.taxAmount,
       cardHolder,
-      cardMasked: `${first4} **** **** ${last4}`,
+      cardMasked,
       cardBrand,
       installments,
+      iyzicoPaymentId: (iyz && iyz.paymentId) || '',
+      iyzicoTransactionId: (iyz && iyz.paymentTransactionId) || '',
+      paymentProvider: (iyz && iyz.provider) || 'staynova',
       createdAt: now
     });
 

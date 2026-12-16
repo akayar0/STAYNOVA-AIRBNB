@@ -173,6 +173,9 @@ Object.assign(app, {
       calDays.push({ empty: false, day, dateStr, isPast, isBooked, isBlocked, isUnavailable, isSelected, isCheckIn, isCheckOut });
     }
 
+    const isOwnListing = Boolean(this.state.user && Number(this.state.user.id) === Number(l.hostId));
+    const canManageOwnListing = Boolean(this.state.user && ['host', 'admin'].includes(this.state.user.role));
+
     return `
       <div style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
         <button class="btn btn-outline btn-sm" onclick="app.navigate('explore')">← İlanlara Dön</button>
@@ -180,7 +183,7 @@ Object.assign(app, {
           <button class="btn btn-outline btn-sm" onclick="app.toggleFavorite(${l.id})">
             ${isFav ? '❤️ Kaydedildi' : '🤍 Kaydet'}
           </button>
-          ${this.state.user && (this.state.user.id === l.hostId || this.state.user.role === 'admin') ? `
+          ${this.state.user && (Number(this.state.user.id) === Number(l.hostId) || this.state.user.role === 'admin') && canManageOwnListing ? `
             <button class="btn btn-dark btn-sm" onclick="app.navigate('wizard', ${l.id})">✏️ Düzenle</button>
           ` : ''}
         </div>
@@ -221,7 +224,10 @@ Object.assign(app, {
               ${l.host ? `
                 <div style="display:flex;align-items:center;gap:10px;">
                   <img src="${this.escapeHtml(l.host.avatar)}" style="width:46px;height:46px;border-radius:50%;object-fit:cover;" />
-                  <button class="btn btn-outline btn-sm" onclick="app.openAskHostModal(${l.id}, ${l.host.id}, '${this.escapeHtml(l.host.name)}')">💬 Mesaj Gönder</button>
+                  ${isOwnListing
+                    ? `<span class="status-pill active" style="font-size:0.78rem;padding:6px 12px;">🏠 Sizin İlanınız</span>`
+                    : `<button class="btn btn-outline btn-sm" onclick="app.openAskHostModal(${l.id}, ${l.host.id}, '${this.escapeHtml(l.host.name)}')">💬 Mesaj Gönder</button>`
+                  }
                 </div>
               ` : ''}
             </div>
@@ -349,22 +355,37 @@ Object.assign(app, {
               </h3>
             </div>
 
-            ${l.reviewCount > 0 ? `
-              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;background:var(--slate-50);padding:14px;border-radius:12px;margin-bottom:18px;">
-                <div>
-                  <div style="font-size:0.75rem;color:var(--slate-500);">✨ Temizlik</div>
-                  <div style="font-size:1.1rem;font-weight:700;">${l.ratingBreakdown.cleanliness}</div>
+            ${l.reviewCount > 0 ? (() => {
+              const rb = l.ratingBreakdown || {};
+              const criteriaRows = [
+                { icon: '✨', label: 'Temizlik', val: Number(rb.cleanliness || 5) },
+                { icon: '📍', label: 'Konum', val: Number(rb.location || 5) },
+                { icon: '💬', label: 'İletişim', val: Number(rb.communication || 5) },
+                { icon: '✅', label: 'Doğruluk', val: Number(rb.accuracy !== undefined ? rb.accuracy : 5) },
+                { icon: '🔑', label: 'Giriş Kolaylığı', val: Number(rb.checkin !== undefined ? rb.checkin : 5) },
+                { icon: '💎', label: 'Fiyat / Perf.', val: Number(rb.value !== undefined ? rb.value : 5) },
+                { icon: '🛡️', label: 'Güvenlik', val: Number(rb.safety !== undefined ? rb.safety : 5) }
+              ];
+              return `
+                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px;background:var(--slate-50);padding:14px;border-radius:14px;margin-bottom:18px;border:1px solid var(--slate-200);">
+                  ${criteriaRows.map(cr => {
+                    const pct = Math.min(100, Math.max(0, Math.round((cr.val / 5) * 100)));
+                    const isLow = cr.val < 2.5;
+                    return `
+                      <div style="background:var(--surface, #fff);border:1px solid ${isLow ? 'rgba(225,29,72,0.35)' : 'var(--slate-200)'};border-radius:10px;padding:9px 11px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.74rem;color:var(--slate-500);margin-bottom:4px;">
+                          <span>${cr.icon} ${cr.label}</span>
+                          <strong style="font-size:0.86rem;color:${isLow ? '#e11d48' : 'var(--slate-900)'};">${cr.val.toFixed(1)}</strong>
+                        </div>
+                        <div style="height:5px;border-radius:999px;background:var(--slate-200);overflow:hidden;">
+                          <div style="width:${pct}%;height:100%;border-radius:999px;background:${isLow ? '#e11d48' : 'var(--brand)'};"></div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
                 </div>
-                <div>
-                  <div style="font-size:0.75rem;color:var(--slate-500);">📍 Konum</div>
-                  <div style="font-size:1.1rem;font-weight:700;">${l.ratingBreakdown.location}</div>
-                </div>
-                <div>
-                  <div style="font-size:0.75rem;color:var(--slate-500);">💬 İletişim</div>
-                  <div style="font-size:1.1rem;font-weight:700;">${l.ratingBreakdown.communication}</div>
-                </div>
-              </div>
-            ` : ''}
+              `;
+            })() : ''}
 
             <div style="display:flex;flex-direction:column;gap:12px;">
               ${(l.reviews || []).length === 0 ? `<p style="color:var(--slate-500);font-size:0.9rem;">Henüz değerlendirme yapılmamış.</p>` : ''}
@@ -421,6 +442,31 @@ Object.assign(app, {
             <span class="rating-pill">★ ${l.rating > 0 ? l.rating.toFixed(1) : 'Yeni'}</span>
           </div>
 
+          ${isOwnListing ? `
+            <div style="background:rgba(255,56,92,0.08);border:1.5px solid rgba(255,56,92,0.28);border-radius:16px;padding:18px 16px;text-align:center;">
+              <div style="font-size:1.7rem;margin-bottom:6px;">🏠</div>
+              <div style="font-weight:800;font-size:0.98rem;color:var(--slate-900);margin-bottom:6px;">
+                Bu İlan Size Aittir
+              </div>
+              <p style="font-size:0.83rem;color:var(--slate-600);line-height:1.55;margin:0 0 14px;">
+                Kendi yayınladığınız mülke rezervasyon yapamazsınız. Fiyat, takvim veya ilan bilgilerini aşağıdan yönetebilirsiniz.
+              </p>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                ${canManageOwnListing ? `
+                  <button type="button" class="btn btn-dark" style="width:100%;" onclick="app.navigate('wizard', ${l.id})">
+                    ✏️ İlanı Düzenle
+                  </button>
+                  <button type="button" class="btn btn-outline" style="width:100%;" onclick="app.navigate('host-dashboard')">
+                    📋 İlan Yönetimine Git
+                  </button>
+                ` : `
+                  <button type="button" class="btn btn-outline" style="width:100%;" onclick="app.switchUserRole('host')">
+                    🏠 Düzenlemek İçin Ev Sahipliği Moduna Geç
+                  </button>
+                `}
+              </div>
+            </div>
+          ` : `
           <!-- MODERN AIRBNB TARZI GİRİŞ & ÇIKIŞ TARİH SEÇİCİ -->
           <div class="detail-date-picker-wrapper" style="position:relative;margin-bottom:12px;">
             <div class="detail-date-picker-card ${this.openDetailDatePickerPopover ? 'is-open' : ''}" id="detailDatePickerCard"
@@ -518,6 +564,7 @@ Object.assign(app, {
             </div>
           ` : `
             <div style="text-align:center;padding:12px;color:var(--slate-500);font-size:0.9rem;font-weight:600;">Müsait Tarih Seçiniz</div>
+          `}
           `}
         </div>
       </div>
@@ -793,6 +840,11 @@ Object.assign(app, {
   },
 
   async selectCalendarDay(dateStr, isUnavailable, isPast) {
+    const l = this.state.selectedListing;
+    if (this.state.user && l && Number(l.hostId) === Number(this.state.user.id)) {
+      this.toast('Bu ilan size aittir; kendi ilanınıza rezervasyon yapamazsınız.', 'error');
+      return;
+    }
     const todayStr = this.getTodayDateStr ? this.getTodayDateStr() : new Date().toLocaleDateString('sv-SE');
     if (isPast || dateStr < todayStr) {
       this.toast('Geçmiş bir tarihe randevu veya rezervasyon seçilemez (Bugün veya ileri bir tarih seçiniz).', 'error');
@@ -818,10 +870,110 @@ Object.assign(app, {
     this.renderAll();
   },
 
+  tripsGuestFilterStatus: 'all',
+  tripsGuestSearch: '',
+  tripsGuestSort: 'newest',
+  tripsGuestPage: 1,
+  tripsHostFilterStatus: 'all',
+  tripsHostSearch: '',
+  tripsHostSort: 'newest',
+  tripsHostPage: 1,
+  tripsPageSize: 5,
+
+  setTripsFilter(scope, key, val, focusInputId = null) {
+    if (scope === 'guest') {
+      if (key === 'status') this.tripsGuestFilterStatus = val;
+      if (key === 'search') this.tripsGuestSearch = val;
+      if (key === 'sort') this.tripsGuestSort = val;
+      this.tripsGuestPage = 1;
+    } else {
+      if (key === 'status') this.tripsHostFilterStatus = val;
+      if (key === 'search') this.tripsHostSearch = val;
+      if (key === 'sort') this.tripsHostSort = val;
+      this.tripsHostPage = 1;
+    }
+    this.renderAll();
+    if (focusInputId) {
+      const inp = document.getElementById(focusInputId);
+      if (inp) {
+        inp.focus();
+        const len = inp.value.length;
+        try { inp.setSelectionRange(len, len); } catch (_) {}
+      }
+    }
+  },
+
+  setTripsPage(scope, pageNum) {
+    if (scope === 'guest') {
+      this.tripsGuestPage = Math.max(1, Number(pageNum) || 1);
+    } else {
+      this.tripsHostPage = Math.max(1, Number(pageNum) || 1);
+    }
+    this.renderAll();
+    const anchorId = scope === 'guest' ? 'tripsGuestSection' : 'tripsHostSection';
+    setTimeout(() => {
+      const el = document.getElementById(anchorId);
+      if (el) {
+        const y = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 90);
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+    }, 20);
+  },
+
+  filterAndSortReservations(list, statusFilter, searchText, sortKey) {
+    const q = String(searchText || '').trim().toLocaleLowerCase('tr-TR');
+    let arr = (list || []).filter(r => {
+      if (statusFilter && statusFilter !== 'all' && r.status !== statusFilter) return false;
+      if (q) {
+        const hay = `${r.reservationCode || ''} ${r.listingTitle || ''} ${r.listingCity || ''} ${r.guestName || ''} ${r.hostName || ''}`.toLocaleLowerCase('tr-TR');
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    arr = arr.slice();
+    if (sortKey === 'checkin_asc') {
+      arr.sort((a, b) => String(a.checkIn || '').localeCompare(String(b.checkIn || '')));
+    } else if (sortKey === 'price_desc') {
+      arr.sort((a, b) => Number(b.totalPrice || 0) - Number(a.totalPrice || 0));
+    } else if (sortKey === 'price_asc') {
+      arr.sort((a, b) => Number(a.totalPrice || 0) - Number(b.totalPrice || 0));
+    } else {
+      arr.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')) || (Number(b.id || 0) - Number(a.id || 0)));
+    }
+    return arr;
+  },
+
+  renderTripsPaginationBar(scope, currentPage, totalPages, startIdx, endIdx, totalItems) {
+    if (totalPages <= 1) return '';
+    const pages = [];
+    for (let i = 1; i <= totalPages; i++) pages.push(i);
+    return `
+      <nav class="explore-pagination-wrap" style="margin-top:18px;padding:14px 16px;" aria-label="Rezervasyon Sayfalama">
+        <div class="explore-pagination-info">
+          <strong>${startIdx + 1}–${endIdx}</strong> arası gösteriliyor · Toplam <strong>${totalItems}</strong> rezervasyon (Sayfa <strong>${currentPage}</strong> / ${totalPages})
+        </div>
+        <div class="explore-pagination-controls">
+          <button type="button" class="pagination-btn pagination-nav-btn" ${currentPage <= 1 ? 'disabled' : ''} onclick="app.setTripsPage('${scope}', ${currentPage - 1})">
+            <span>‹</span><span class="pagination-nav-text">Önceki</span>
+          </button>
+          <div class="pagination-pages-group">
+            ${pages.map(p => `
+              <button type="button" class="pagination-btn ${p === currentPage ? 'active' : ''}" onclick="app.setTripsPage('${scope}', ${p})">${p}</button>
+            `).join('')}
+          </div>
+          <button type="button" class="pagination-btn pagination-nav-btn" ${currentPage >= totalPages ? 'disabled' : ''} onclick="app.setTripsPage('${scope}', ${currentPage + 1})">
+            <span class="pagination-nav-text">Sonraki</span><span>›</span>
+          </button>
+        </div>
+      </nav>
+    `;
+  },
+
   renderTripsView() {
     const guestList = this.state.reservations || [];
     const hostList = this.state.hostReservations || [];
     const isHostOrAdmin = this.state.user && ['host', 'admin'].includes(this.state.user.role);
+    const pageSize = this.tripsPageSize || 5;
 
     const statusBadgeMap = {
       pending: { label: '⏳ Beklemede', cls: 'pending' },
@@ -830,6 +982,32 @@ Object.assign(app, {
       cancelled: { label: '✕ İptal Edildi & İade', cls: 'cancelled' },
       disputed: { label: '⚠️ Anlaşmazlık (Admin İncelemesinde)', cls: 'flagged' }
     };
+
+    const statusTabs = [
+      { id: 'all', label: 'Tümü' },
+      { id: 'confirmed', label: '✅ Onaylandı' },
+      { id: 'pending', label: '⏳ Beklemede' },
+      { id: 'completed', label: '🏁 Tamamlandı' },
+      { id: 'cancelled', label: '✕ İptal / İade' }
+    ];
+
+    // Misafir Rezervasyonları Filtreleme + Sayfalama
+    const filteredGuest = this.filterAndSortReservations(guestList, this.tripsGuestFilterStatus, this.tripsGuestSearch, this.tripsGuestSort);
+    const guestTotalPages = Math.max(1, Math.ceil(filteredGuest.length / pageSize));
+    const guestPage = Math.min(Math.max(1, this.tripsGuestPage || 1), guestTotalPages);
+    this.tripsGuestPage = guestPage;
+    const guestStart = (guestPage - 1) * pageSize;
+    const guestEnd = Math.min(guestStart + pageSize, filteredGuest.length);
+    const pagedGuest = filteredGuest.slice(guestStart, guestEnd);
+
+    // Ev Sahibi Gelen Rezervasyonları Filtreleme + Sayfalama
+    const filteredHost = this.filterAndSortReservations(hostList, this.tripsHostFilterStatus, this.tripsHostSearch, this.tripsHostSort);
+    const hostTotalPages = Math.max(1, Math.ceil(filteredHost.length / pageSize));
+    const hostPage = Math.min(Math.max(1, this.tripsHostPage || 1), hostTotalPages);
+    this.tripsHostPage = hostPage;
+    const hostStart = (hostPage - 1) * pageSize;
+    const hostEnd = Math.min(hostStart + pageSize, filteredHost.length);
+    const pagedHost = filteredHost.slice(hostStart, hostEnd);
 
     return `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
@@ -840,13 +1018,52 @@ Object.assign(app, {
         </button>
       </div>
 
-      <div class="panel-card">
-        <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:14px;">Seyahatlerim (${guestList.length})</h2>
+      <div class="panel-card" id="tripsGuestSection">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <h2 style="font-size:1.1rem;font-weight:700;margin:0;">Seyahatlerim (${filteredGuest.length}${filteredGuest.length !== guestList.length ? ` / ${guestList.length}` : ''})</h2>
+        </div>
+
+        ${guestList.length > 0 ? `
+          <div class="list-filter-toolbar">
+            <div class="list-filter-pills">
+              ${statusTabs.map(t => `
+                <button type="button"
+                        class="cat-pill ${this.tripsGuestFilterStatus === t.id ? 'active' : ''}"
+                        style="padding:6px 12px;font-size:0.78rem;"
+                        onclick="app.setTripsFilter('guest', 'status', '${t.id}')">
+                  ${t.label}
+                </button>
+              `).join('')}
+            </div>
+            <div class="list-filter-inputs">
+              <input type="text"
+                     id="tripsGuestSearchInput"
+                     class="form-control list-filter-search"
+                     placeholder="🔍 İlan, şehir veya kod ara..."
+                     value="${this.escapeHtml(this.tripsGuestSearch)}"
+                     oninput="app.setTripsFilter('guest', 'search', this.value, 'tripsGuestSearchInput')" />
+              <select class="form-control list-filter-select"
+                      onchange="app.setTripsFilter('guest', 'sort', this.value)">
+                <option value="newest" ${this.tripsGuestSort === 'newest' ? 'selected' : ''}>En Yeni</option>
+                <option value="checkin_asc" ${this.tripsGuestSort === 'checkin_asc' ? 'selected' : ''}>Giriş Tarihi (Yaklaşan)</option>
+                <option value="price_desc" ${this.tripsGuestSort === 'price_desc' ? 'selected' : ''}>Tutar: Yüksekten Düşüğe</option>
+                <option value="price_asc" ${this.tripsGuestSort === 'price_asc' ? 'selected' : ''}>Tutar: Düşükten Yükseğe</option>
+              </select>
+            </div>
+          </div>
+        ` : ''}
+
         ${guestList.length === 0 ? `
           <p style="color:var(--slate-500);padding:20px 0;">Henüz bir seyahat rezervasyonunuz bulunmuyor.</p>
+        ` : filteredGuest.length === 0 ? `
+          <div style="text-align:center;padding:32px 16px;color:var(--slate-500);">
+            <div style="font-size:1.8rem;margin-bottom:6px;">🔍</div>
+            <div>Seçili filtrelere uygun rezervasyon bulunamadı.</div>
+            <button type="button" class="btn btn-outline btn-sm" style="margin-top:10px;" onclick="app.tripsGuestFilterStatus='all'; app.tripsGuestSearch=''; app.tripsGuestPage=1; app.renderAll();">Filtreleri Temizle</button>
+          </div>
         ` : `
           <div style="display:flex;flex-direction:column;gap:16px;">
-            ${guestList.map(r => {
+            ${pagedGuest.map(r => {
               const st = statusBadgeMap[r.status] || { label: r.status, cls: 'pending' };
               return `
                 <div style="border:1px solid var(--slate-200);border-radius:16px;padding:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;background:#fff;">
@@ -882,7 +1099,7 @@ Object.assign(app, {
                         <button class="btn btn-primary btn-sm" onclick="app.openReviewModal(${r.id}, '${this.escapeHtml(r.listingTitle)}')">⭐ Puan Ver & Yorum Yaz</button>
                       ` : ''}
                       ${['pending', 'confirmed'].includes(r.status) ? `
-                        <button class="btn btn-danger btn-sm" onclick="app.cancelReservationPrompt(${r.id}, '${r.cancellationPolicy}', ${r.totalPrice})">✕ İptal Et & İade Al</button>
+                        <button class="btn btn-danger btn-sm" onclick="app.cancelReservationPrompt(${r.id}, '${r.cancellationPolicy || 'esnek'}', ${r.totalPrice})">✕ İptal Et & İade Al</button>
                       ` : ''}
                     </div>
                   </div>
@@ -890,13 +1107,50 @@ Object.assign(app, {
               `;
             }).join('')}
           </div>
+          ${this.renderTripsPaginationBar('guest', guestPage, guestTotalPages, guestStart, guestEnd, filteredGuest.length)}
         `}
       </div>
 
       ${isHostOrAdmin ? `
-        <div class="panel-card">
-          <h2 style="font-size:1.15rem;font-weight:800;margin-bottom:14px;">🏠 Ev Sahibi Olarak Mülklerime Gelen Rezervasyon Talepleri (${hostList.length})</h2>
-          ${hostList.length === 0 ? `<p style="color:var(--slate-500);">İlanlarınıza gelen rezervasyon bulunmuyor.</p>` : `
+        <div class="panel-card" id="tripsHostSection">
+          <h2 style="font-size:1.15rem;font-weight:800;margin-bottom:14px;">🏠 Ev Sahibi Olarak Mülklerime Gelen Rezervasyon Talepleri (${filteredHost.length}${filteredHost.length !== hostList.length ? ` / ${hostList.length}` : ''})</h2>
+
+          ${hostList.length > 0 ? `
+            <div class="list-filter-toolbar">
+              <div class="list-filter-pills">
+                ${statusTabs.map(t => `
+                  <button type="button"
+                          class="cat-pill ${this.tripsHostFilterStatus === t.id ? 'active' : ''}"
+                          style="padding:6px 12px;font-size:0.78rem;"
+                          onclick="app.setTripsFilter('host', 'status', '${t.id}')">
+                    ${t.label}
+                  </button>
+                `).join('')}
+              </div>
+              <div class="list-filter-inputs">
+                <input type="text"
+                       id="tripsHostSearchInput"
+                       class="form-control list-filter-search"
+                       placeholder="🔍 Misafir, ilan veya kod ara..."
+                       value="${this.escapeHtml(this.tripsHostSearch)}"
+                       oninput="app.setTripsFilter('host', 'search', this.value, 'tripsHostSearchInput')" />
+                <select class="form-control list-filter-select"
+                        onchange="app.setTripsFilter('host', 'sort', this.value)">
+                  <option value="newest" ${this.tripsHostSort === 'newest' ? 'selected' : ''}>En Yeni</option>
+                  <option value="checkin_asc" ${this.tripsHostSort === 'checkin_asc' ? 'selected' : ''}>Giriş Tarihi (Yaklaşan)</option>
+                  <option value="price_desc" ${this.tripsHostSort === 'price_desc' ? 'selected' : ''}>Tutar: Yüksekten Düşüğe</option>
+                  <option value="price_asc" ${this.tripsHostSort === 'price_asc' ? 'selected' : ''}>Tutar: Düşükten Yükseğe</option>
+                </select>
+              </div>
+            </div>
+          ` : ''}
+
+          ${hostList.length === 0 ? `<p style="color:var(--slate-500);">İlanlarınıza gelen rezervasyon bulunmuyor.</p>` : filteredHost.length === 0 ? `
+            <div style="text-align:center;padding:28px 16px;color:var(--slate-500);">
+              <div>Seçili filtrelere uygun gelen rezervasyon bulunamadı.</div>
+              <button type="button" class="btn btn-outline btn-sm" style="margin-top:10px;" onclick="app.tripsHostFilterStatus='all'; app.tripsHostSearch=''; app.tripsHostPage=1; app.renderAll();">Filtreleri Temizle</button>
+            </div>
+          ` : `
             <div class="data-table-wrapper">
               <table class="data-table">
                 <thead>
@@ -911,7 +1165,7 @@ Object.assign(app, {
                   </tr>
                 </thead>
                 <tbody>
-                  ${hostList.map(r => {
+                  ${pagedHost.map(r => {
                     const st = statusBadgeMap[r.status] || { label: r.status, cls: 'pending' };
                     return `
                       <tr>
@@ -928,7 +1182,7 @@ Object.assign(app, {
                           <div style="display:flex;gap:6px;flex-wrap:wrap;">
                             ${r.status === 'pending' ? `<button class="btn btn-success btn-sm" onclick="app.updateReservationStatus(${r.id}, 'confirmed')">✓ Onayla</button>` : ''}
                             ${['pending', 'confirmed'].includes(r.status) ? `<button class="btn btn-dark btn-sm" onclick="app.updateReservationStatus(${r.id}, 'completed')">🏁 Konaklamayı Tamamla</button>` : ''}
-                            ${['pending', 'confirmed'].includes(r.status) ? `<button class="btn btn-danger btn-sm" onclick="app.updateReservationStatus(${r.id}, 'cancelled')">✕ İptal Et</button>` : ''}
+                            ${['pending', 'confirmed'].includes(r.status) ? `<button class="btn btn-danger btn-sm" onclick="app.cancelReservationPrompt(${r.id}, '${r.cancellationPolicy || 'esnek'}', ${r.totalPrice}, true)">✕ İptal Et</button>` : ''}
                           </div>
                         </td>
                       </tr>
@@ -937,6 +1191,7 @@ Object.assign(app, {
                 </tbody>
               </table>
             </div>
+            ${this.renderTripsPaginationBar('host', hostPage, hostTotalPages, hostStart, hostEnd, filteredHost.length)}
           `}
         </div>
       ` : ''}
@@ -957,35 +1212,132 @@ Object.assign(app, {
     }
   },
 
-  cancelReservationPrompt(reservationId, policyKey, totalPrice) {
-    const policy = POLICY_META[policyKey] || POLICY_META.esnek;
-    const ratio = policyKey === 'esnek' ? 1.0 : policyKey === 'orta' ? 0.75 : 0.50;
-    const expectedRefund = Math.round(totalPrice * ratio);
+  cancelReservationPrompt(reservationId, policyKey = 'esnek', totalPrice = 0, isHostCancel = false) {
+    const allRes = [
+      ...(this.state.reservations || []),
+      ...(this.state.hostReservations || []),
+      ...((this.state.payments && this.state.payments.guestTransactions) || []),
+      ...((this.state.payments && this.state.payments.hostTransactions) || [])
+    ];
+    const target = allRes.find(item => Number(item.id) === Number(reservationId));
+    const listingTitle = (target && target.listingTitle) || `Rezervasyon #${reservationId}`;
+    const dateRange = target ? `${target.checkIn} → ${target.checkOut} (${target.nights} gece)` : '';
+    const effectivePolicyKey = policyKey || (target && target.cancellationPolicy) || 'esnek';
+    const effectiveTotal = Number(totalPrice || (target && target.totalPrice) || 0);
+
+    const policy = POLICY_META[effectivePolicyKey] || POLICY_META.esnek;
+    const ratio = isHostCancel ? 1.0 : (effectivePolicyKey === 'esnek' ? 1.0 : effectivePolicyKey === 'orta' ? 0.75 : 0.50);
+    const expectedRefund = Math.round(effectiveTotal * ratio);
+
+    const titleText = isHostCancel
+      ? 'Rezervasyonu İptal Edip Misafire İade Yapmak İstediğinize Emin misiniz?'
+      : 'Rezervasyonu İptal Edip İade Almak İstediğinize Emin misiniz?';
+    const confirmCheckText = isHostCancel
+      ? `Evet, bu rezervasyonu iptal etmek ve misafire <strong>${this.formatPrice(expectedRefund)}</strong> tutarında tam iade yapılmasını onaylıyorum.`
+      : `Evet, bu rezervasyonu iptal etmek ve <strong>${this.formatPrice(expectedRefund)}</strong> tutarındaki iade işlemini başlatmak istediğimi onaylıyorum.`;
+    const submitBtnText = isHostCancel ? '✕ Evet, İptal Et ve İade Yap' : '✕ Evet, İptal Et ve İade Al';
 
     const modal = document.getElementById('modalContainer');
     modal.innerHTML = `
       <div class="modal-backdrop" onclick="if(event.target===this) app.closeModal()">
         <div class="modal-box" style="max-width:520px;">
-          <h3 style="margin-bottom:8px;">⚠️ Rezervasyon İptali ve Otomatik İade Hesaplaması</h3>
-          <div style="background:var(--slate-50);border:1px solid var(--slate-200);border-radius:12px;padding:14px;margin-bottom:14px;font-size:0.86rem;">
-            <div><strong>İlan İptal Politikası:</strong> ${policy.label}</div>
-            <div style="margin-top:6px;">Ödenen Tutar: <strong>${this.formatPrice(totalPrice)}</strong></div>
-            <div style="margin-top:4px;color:var(--emerald-600);font-weight:800;">Kartınıza İade Edilecek Tutar (%${Math.round(ratio * 100)}): ${this.formatPrice(expectedRefund)}</div>
-            <div style="margin-top:6px;font-size:0.78rem;color:var(--slate-500);">* İptal onaylandığında ilgili tarihler takvimde otomatik olarak serbest bırakılır.</div>
-          </div>
-          <form onsubmit="event.preventDefault(); app.closeModal(); app.updateReservationStatus(${reservationId}, 'cancelled', this.reason.value)">
-            <div class="form-group">
-              <label>İptal Nedeni</label>
-              <input type="text" name="reason" class="form-control" required value="Seyahat planı değişikliği nedeniyle iptal talebi." />
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+            <div style="width:46px;height:46px;border-radius:14px;background:rgba(225,29,72,0.12);color:#e11d48;font-size:1.45rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              ⚠️
             </div>
+            <div>
+              <h3 style="margin:0;font-size:1.15rem;font-weight:800;color:var(--slate-900);">
+                ${titleText}
+              </h3>
+              <div style="font-size:0.8rem;color:var(--slate-500);margin-top:2px;">
+                Bu işlem geri alınamaz; onayladığınızda rezervasyon iptal edilir ve iade başlatılır.
+              </div>
+            </div>
+          </div>
+
+          <div style="background:var(--slate-50);border:1px solid var(--slate-200);border-radius:14px;padding:14px;margin:14px 0;font-size:0.86rem;line-height:1.55;">
+            <div style="font-weight:800;color:var(--slate-900);margin-bottom:4px;">🏠 ${this.escapeHtml(listingTitle)}</div>
+            ${dateRange ? `<div style="font-size:0.8rem;color:var(--slate-500);margin-bottom:8px;">📅 ${this.escapeHtml(dateRange)}</div>` : ''}
+            <div><strong>İptal Politikası:</strong> ${policy.label}</div>
+            <div style="margin-top:4px;">Ödenen Tutar: <strong>${this.formatPrice(effectiveTotal)}</strong></div>
+            <div style="margin-top:4px;color:var(--emerald-600);font-weight:800;">İade Edilecek Tutar (%${Math.round(ratio * 100)}): ${this.formatPrice(expectedRefund)}</div>
+            <div style="margin-top:6px;font-size:0.76rem;color:var(--slate-500);">* İptal onaylandığında ilgili tarihler müsaitlik takviminde otomatik olarak serbest bırakılır.</div>
+          </div>
+
+          <form onsubmit="event.preventDefault(); app.confirmCancelReservation(${reservationId}, this)">
+            <div class="form-group" style="margin-bottom:12px;">
+              <label>İptal / Cayma Nedeni</label>
+              <input type="text" name="reason" class="form-control" required
+                     value="${isHostCancel ? 'Ev sahibi tarafından rezervasyon iptal edildi.' : 'Seyahat planı değişikliği nedeniyle cayma ve iade talebi.'}" />
+            </div>
+
+            <label style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(225,29,72,0.06);border:1px solid rgba(225,29,72,0.22);margin-bottom:16px;cursor:pointer;font-size:0.82rem;font-weight:600;color:var(--slate-800);">
+              <input type="checkbox" name="confirmRefund" required style="margin-top:3px;accent-color:#e11d48;width:16px;height:16px;flex-shrink:0;" />
+              <span>${confirmCheckText}</span>
+            </label>
+
             <div style="display:flex;justify-content:flex-end;gap:10px;">
-              <button type="button" class="btn btn-outline" onclick="app.closeModal()">Vazgeç</button>
-              <button type="submit" class="btn btn-danger">Rezervasyonu İptal Et ve İadeyi Başlat</button>
+              <button type="button" class="btn btn-outline" onclick="app.closeModal()">Vazgeç (İptal Etme)</button>
+              <button type="submit" class="btn btn-danger">${submitBtnText}</button>
             </div>
           </form>
         </div>
       </div>
     `;
+  },
+
+  async confirmCancelReservation(reservationId, form) {
+    const fd = new FormData(form);
+    if (!fd.get('confirmRefund')) {
+      this.toast('Devam etmek için iptal onay kutusunu işaretlemelisiniz.', 'error');
+      return;
+    }
+    const reason = String(fd.get('reason') || 'İptal talebi').trim();
+    const allRes = [
+      ...(this.state.reservations || []),
+      ...(this.state.hostReservations || []),
+      ...((this.state.payments && this.state.payments.guestTransactions) || []),
+      ...((this.state.payments && this.state.payments.hostTransactions) || [])
+    ];
+    const target = allRes.find(item => item && Number(item.id) === Number(reservationId));
+    this.closeModal();
+
+    // Eğer ödeme gerçek iyzico Sandbox üzerinden alındıysa iyzico iptal/iade çağrısını da canlı çalıştır
+    let iyzicoRefundOk = false;
+    let iyzicoPid = '';
+    if (target && target.payment && typeof window !== 'undefined' && window.location.protocol !== 'file:') {
+      const p = target.payment;
+      const trxMatch = String(p.transactionCode || '').match(/^IYZ-(\d+)$/);
+      iyzicoPid = String(p.iyzicoPaymentId || (trxMatch ? trxMatch[1] : '')).trim();
+      const iyzTxId = String(p.iyzicoTransactionId || '').trim();
+      if (iyzicoPid || iyzTxId) {
+        try {
+          const policyKey = target.cancellationPolicy || 'esnek';
+          const isOwnerCancel = this.state.user && Number(target.hostId) === Number(this.state.user.id);
+          const ratio = isOwnerCancel ? 1.0 : (policyKey === 'esnek' ? 1.0 : policyKey === 'orta' ? 0.75 : 0.50);
+          const refundAmt = Math.round(Number(target.totalPrice || 0) * ratio);
+          const refResp = await fetch('/api/iyzico/refund', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              paymentId: iyzicoPid,
+              paymentTransactionId: iyzTxId,
+              refundAmount: refundAmt,
+              fullAmount: Number(target.totalPrice || 0)
+            })
+          });
+          const refData = await refResp.json().catch(() => ({}));
+          if (refResp.ok && refData.ok) {
+            iyzicoRefundOk = true;
+          }
+        } catch (_) {}
+      }
+    }
+
+    await this.updateReservationStatus(reservationId, 'cancelled', reason);
+    if (iyzicoRefundOk) {
+      this.toast(`🛡️ iyzico Sandbox üzerinde iptal/iade onaylandı (Payment ID: #${iyzicoPid})`, 'success');
+    }
   }
 });
 

@@ -2,6 +2,10 @@
 const { userController } = require('../../layers/03-presentation-controllers/01-userController');
 
 async function handleUserRoutes(req, res, pathname) {
+  if (pathname === '/api/auth/register/send-code' && req.method === 'POST') {
+    await userController.sendRegisterCode(req, res);
+    return true;
+  }
   if (pathname === '/api/auth/register' && req.method === 'POST') {
     await userController.register(req, res);
     return true;

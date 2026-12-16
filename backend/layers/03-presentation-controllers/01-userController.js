@@ -3,6 +3,12 @@ const { userService } = require('../02-business-logic-services/01-userService');
 const { sendJson, parseBody, getAuthUser } = require('../../middleware/authMiddleware');
 
 const userController = {
+  async sendRegisterCode(req, res) {
+    const body = await parseBody(req);
+    const result = userService.sendRegisterVerificationCode(body);
+    sendJson(res, result.status, result.data);
+  },
+
   async register(req, res) {
     const body = await parseBody(req);
     const result = userService.registerUser(body);

@@ -1,11 +1,77 @@
 // KATMAN 2: İŞ MANTIĞI VE SERVİS KATMANI (Business Logic Layer - Service) -> 1. Kullanıcı Yönetimi
+const crypto = require('node:crypto');
 const { userRepository } = require('../01-data-access-repositories/01-userRepository');
 const { hashPassword, verifyPassword, signJwt, verifyJwt } = require('../../auth');
 const { formatUser } = require('../../middleware/authMiddleware');
+const { exportReadableDatabaseFiles } = require('../../db');
+
+const pendingRegisterOtps = new Map();
+
+function maskEmail(email) {
+  const [local, domain] = String(email || '').split('@');
+  if (!domain) return email;
+  const visible = local.length <= 2 ? local.charAt(0) : `${local.slice(0, 2)}***${local.slice(-1)}`;
+  return `${visible}@${domain}`;
+}
+
+function maskPhone(phone) {
+  const digits = String(phone || '').replace(/\D+/g, '');
+  if (digits.length < 6) return phone;
+  return `${digits.slice(0, 4)} *** ** ${digits.slice(-2)}`;
+}
 
 const userService = {
+  sendRegisterVerificationCode(body) {
+    const { name, email, phone, password, channel } = body || {};
+    if (!name || !String(name).trim() || !email || !String(email).trim() || !password) {
+      return { status: 400, data: { error: 'Ad Soyad, E-posta ve Şifre alanları zorunludur.' } };
+    }
+    const normalizedEmail = String(email).trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      return { status: 400, data: { error: 'Lütfen geçerli bir e-posta adresi giriniz.' } };
+    }
+    if (String(password).length < 6) {
+      return { status: 400, data: { error: 'Şifre en az 6 karakter olmalıdır.' } };
+    }
+    const safeChannel = channel === 'sms' ? 'sms' : 'email';
+    const phoneDigits = String(phone || '').replace(/\D+/g, '');
+    if (safeChannel === 'sms' && phoneDigits.length < 10) {
+      return { status: 400, data: { error: 'SMS doğrulaması için en az 10 haneli geçerli bir telefon numarası giriniz.' } };
+    }
+    const existing = userRepository.findByEmail(normalizedEmail);
+    if (existing && existing.status !== 'banned') {
+      return { status: 409, data: { error: 'Bu e-posta adresi ile kayıtlı bir hesap zaten mevcut.' } };
+    }
+
+    const code = String(crypto.randomInt(100000, 999999));
+    const expiresInSeconds = 300;
+    const destinationMasked = safeChannel === 'sms' ? maskPhone(phone) : maskEmail(normalizedEmail);
+
+    pendingRegisterOtps.set(normalizedEmail, {
+      code,
+      channel: safeChannel,
+      destinationMasked,
+      phone: String(phone || '').trim(),
+      expiresAt: Date.now() + expiresInSeconds * 1000,
+      attempts: 0
+    });
+
+    return {
+      status: 200,
+      data: {
+        message: safeChannel === 'sms'
+          ? `6 haneli doğrulama kodu ${destinationMasked} numaralı telefonunuza gönderildi.`
+          : `6 haneli doğrulama kodu ${destinationMasked} e-posta adresinize gönderildi.`,
+        channel: safeChannel,
+        destinationMasked,
+        expiresInSeconds,
+        demoCode: code
+      }
+    };
+  },
+
   registerUser(body) {
-    const { name, email, password, role, phone, city } = body;
+    const { name, email, password, role, phone, city, verificationCode } = body;
     if (!name || !email || !password) {
       return { status: 400, data: { error: 'Ad Soyad, E-posta ve Şifre alanları zorunludur.' } };
     }
@@ -13,6 +79,25 @@ const userService = {
       return { status: 400, data: { error: 'Şifre en az 6 karakter olmalıdır.' } };
     }
     const normalizedEmail = String(email).trim().toLowerCase();
+
+    const otpRecord = pendingRegisterOtps.get(normalizedEmail);
+    if (!otpRecord) {
+      return { status: 400, data: { error: 'Kayıt olmak için önce e-posta veya telefonunuza doğrulama kodu göndermelisiniz.' } };
+    }
+    if (Date.now() > otpRecord.expiresAt) {
+      pendingRegisterOtps.delete(normalizedEmail);
+      return { status: 400, data: { error: 'Doğrulama kodunun süresi doldu. Lütfen yeni kod isteyiniz.' } };
+    }
+    if (!verificationCode || String(verificationCode).trim() !== otpRecord.code) {
+      otpRecord.attempts += 1;
+      if (otpRecord.attempts >= 5) {
+        pendingRegisterOtps.delete(normalizedEmail);
+        return { status: 429, data: { error: 'Çok fazla hatalı kod denemesi yapıldı. Lütfen yeni doğrulama kodu isteyiniz.' } };
+      }
+      return { status: 400, data: { error: 'Girdiğiniz 6 haneli doğrulama kodu hatalı. Lütfen kontrol edip tekrar deneyiniz.' } };
+    }
+    pendingRegisterOtps.delete(normalizedEmail);
+
     const existing = userRepository.findByEmail(normalizedEmail);
     if (existing) {
       if (existing.status === 'banned') {
@@ -70,16 +155,19 @@ const userService = {
     if (!user || !verifyPassword(password, user.password_hash)) {
       return { status: 401, data: { error: 'E-posta adresi veya şifre hatalı.' } };
     }
-    if (expectedRole && user.role !== expectedRole) {
-      const roleNames = {
-        guest: 'Misafir (Konuk)',
-        host: 'Ev Sahibi / Otel İşletmesi',
-        admin: 'Sistem Yöneticisi (Admin)'
-      };
+    if (expectedRole === 'admin' && user.role !== 'admin') {
       return {
         status: 403,
         data: {
-          error: `Bu giriş bölümü yalnızca ${roleNames[expectedRole] || expectedRole} hesapları içindir. Hesabınızın rolü (${roleNames[user.role] || user.role}) bu giriş kapısıyla uyuşmuyor.`
+          error: 'Bu giriş bölümü yalnızca Sistem Yöneticisi (Admin) hesapları içindir.'
+        }
+      };
+    }
+    if (expectedRole !== 'admin' && user.role === 'admin') {
+      return {
+        status: 403,
+        data: {
+          error: 'Yönetici hesapları yalnızca Gizli Yönetim Portalı (/yonetim-paneli) üzerinden giriş yapabilir.'
         }
       };
     }
@@ -215,12 +303,22 @@ const userService = {
     });
 
     const newToken = signJwt({ sub: updatedUser.id, email: updatedUser.email, role: updatedUser.role, name: updatedUser.name });
+    const verified = verifyJwt(newToken);
+    if (typeof exportReadableDatabaseFiles === 'function') {
+      exportReadableDatabaseFiles();
+    }
+    const roleChanged = body.role && updatedUser.role !== current.role;
     return {
       status: 200,
       data: {
-        message: 'Profil bilgileriniz ve tercihleriniz güncellendi.',
+        message: roleChanged
+          ? (updatedUser.role === 'host'
+            ? 'Ev Sahibi moduna geçildi! İlan Yönetimi sekmesi aktif edildi.'
+            : 'Misafir moduna geçildi!')
+          : 'Profil bilgileriniz ve tercihleriniz güncellendi.',
         user: formatUser(updatedUser),
-        token: newToken
+        token: newToken,
+        jwtInfo: { header: verified.header, payload: verified.payload }
       }
     };
   },

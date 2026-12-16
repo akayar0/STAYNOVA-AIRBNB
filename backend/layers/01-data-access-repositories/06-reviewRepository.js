@@ -13,9 +13,10 @@ const reviewRepository = {
     db.prepare(`
       INSERT INTO reviews (
         reservation_id, listing_id, guest_id,
-        cleanliness_rating, location_rating, communication_rating, overall_rating,
-        comment, host_reply, status, report_reason, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, '', 'approved', '', ?)
+        cleanliness_rating, location_rating, communication_rating,
+        accuracy_rating, checkin_rating, value_rating, safety_rating,
+        overall_rating, comment, host_reply, status, report_reason, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', 'approved', '', ?)
     `).run(
       data.reservationId,
       data.listingId,
@@ -23,10 +24,22 @@ const reviewRepository = {
       data.cleanlinessRating,
       data.locationRating,
       data.communicationRating,
+      data.accuracyRating,
+      data.checkinRating,
+      data.valueRating,
+      data.safetyRating,
       data.overallRating,
       data.comment,
       data.createdAt
     );
+  },
+
+  findById(reviewId) {
+    return db.prepare('SELECT * FROM reviews WHERE id = ?').get(Number(reviewId));
+  },
+
+  findByListingId(listingId) {
+    return db.prepare("SELECT * FROM reviews WHERE listing_id = ? AND status != 'removed' ORDER BY created_at DESC").all(Number(listingId));
   },
 
   updateHostReply(reviewId, reply) {

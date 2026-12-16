@@ -214,12 +214,24 @@ Object.assign(app, {
 
   renderHostDashboardView() {
     const u = this.state.user;
-    if (!u || u.role !== 'host') {
+    if (!u) {
       return `
         <div class="panel-card" style="text-align:center;padding:48px;">
-          <h3>🏠 Bu modül yalnızca Ev Sahibi / Otel İşletmesi (Host) hesaplarına açıktır</h3>
-          <p style="color:var(--slate-500);margin:10px 0 18px;">İlan oluşturmak, fotoğraf galerisi ve fiyat/müsaitlik takvimi yönetmek için lütfen Ev Sahibi Giriş Sisteminden oturum açınız.</p>
-          <button class="btn btn-dark" onclick="app.openAuthPortal('host', 'login')">🏠 Ev Sahibi Giriş Ekranına Git</button>
+          <h3>🏠 İlan Yönetimi için giriş yapmalısınız</h3>
+          <p style="color:var(--slate-500);margin:10px 0 18px;">İlan oluşturmak, fotoğraf galerisi ve fiyat/müsaitlik takvimi yönetmek için giriş yapın ve Hesap Ayarları'ndan Ev Sahibi modunu açın.</p>
+          <button class="btn btn-primary" onclick="app.openAuthPortal('login')">🔐 Giriş Yap / Kayıt Ol</button>
+        </div>
+      `;
+    }
+    if (u.role !== 'host') {
+      return `
+        <div class="panel-card" style="text-align:center;padding:48px;">
+          <h3>🏠 Bu modül Ev Sahibi moduna açıktır</h3>
+          <p style="color:var(--slate-500);margin:10px 0 20px;">Şu an <strong>Misafir</strong> modundasınız. Kendi mülklerinizi eklemek ve yönetmek için tek tıkla <strong>Ev Sahibi</strong> moduna geçebilirsiniz.</p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="app.switchUserRole('host')">🏠 Ev Sahipliği Moduna Geç</button>
+            <button class="btn btn-outline" onclick="app.navigate('explore')">← Keşfetmeye Dön</button>
+          </div>
         </div>
       `;
     }
@@ -261,6 +273,31 @@ Object.assign(app, {
           </button>
         </div>
       ` : ''}
+
+      ${(() => {
+        const myId = u.id;
+        const src = (this.state.allListingsUnfiltered && this.state.allListingsUnfiltered.length > 0)
+          ? this.state.allListingsUnfiltered
+          : (this.state.listings || []);
+        const warnedListings = src.filter(l => Number(l.hostId) === Number(myId) && Number(l.warningCount || 0) > 0);
+        if (!warnedListings.length) return '';
+        return `
+          <div style="background:rgba(225,29,72,0.08);border:1.5px solid rgba(225,29,72,0.35);border-radius:14px;padding:14px 18px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:flex-start;gap:12px;">
+              <span style="font-size:1.4rem;">⚠️</span>
+              <div>
+                <div style="font-weight:800;color:#be123c;font-size:0.96rem;">
+                  Otomatik Kalite İhtarı Bildirimi (${warnedListings.length} İlan)
+                </div>
+                <div style="font-size:0.84rem;color:var(--slate-700);margin-top:3px;">
+                  ${warnedListings.map(wl => `<strong>${this.escapeHtml(wl.title)}</strong> (${wl.warningCount}. ihtar${wl.status === 'rejected' ? ' · Yayından Kaldırıldı' : ''})`).join(', ')} — 2,5 yıldız altındaki puan/şikayet detaylarını Mesajlar kutunuzdan inceleyebilirsiniz.
+                </div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-danger btn-sm" onclick="app.navigate('messages')">💬 İhtar Mesajlarını Gör</button>
+          </div>
+        `;
+      })()}
 
       <div id="hostListingsContainer">
         ${this.renderHostListingsTable()}
@@ -409,6 +446,8 @@ Object.assign(app, {
   initWizard(listingId = null) {
     this.state.wizardStep = 1;
     this.wizardOpenPopover = null;
+    const now = new Date();
+    this.wizardCalendarViewDate = new Date(now.getFullYear(), now.getMonth(), 1);
     if (listingId) {
       const source = (this.state.allListingsUnfiltered && this.state.allListingsUnfiltered.length > 0)
         ? this.state.allListingsUnfiltered
@@ -930,24 +969,40 @@ Object.assign(app, {
             </div>
           ` : ''}
 
-          ${step === 4 ? `
+          ${step === 4 ? (() => {
+            const MAX_LOCAL_PHOTOS = 10;
+            const localPhotoCount = (w.photos || []).filter(p => p && (p.source === 'local' || String(p.url || '').startsWith('data:image/'))).length;
+            const localLimitReached = localPhotoCount >= MAX_LOCAL_PHOTOS;
+            return `
             <h3 style="margin-bottom:8px;">Adım 4: Fotoğraf ve Medya Yönetimi (Çoklu Yükleme, Sıralama ve Vitrin Görseli)</h3>
-            <p style="font-size:0.84rem;color:var(--slate-500);margin-bottom:16px;">Cihazınızdan yerel fotoğraf dosyaları seçebilir veya web görseli ekleyebilirsiniz. Galeri sıralamasını taşıyabilir ve vitrin (kapak) fotoğrafını belirleyebilirsiniz.</p>
+            <p style="font-size:0.84rem;color:var(--slate-500);margin-bottom:16px;">Cihazınızdan en fazla <strong>${MAX_LOCAL_PHOTOS} adet</strong> yerel fotoğraf dosyası seçebilir veya web görseli ekleyebilirsiniz. Galeri sıralamasını taşıyabilir ve vitrin (kapak) fotoğrafını belirleyebilirsiniz.</p>
 
-            <!-- CİHAZDAN FOTOĞRAF YÜKLEME ALANI (ÖNERİLEN & KOLAY) -->
-            <div style="background:var(--slate-50);border:2px dashed var(--slate-300);border-radius:16px;padding:22px;text-align:center;margin-bottom:18px;">
-              <input type="file" id="wizardPhotoFileInput" accept="image/*" multiple onchange="app.onWizardPhotosSelected(this)" style="display:none;" />
-              <div style="width:52px;height:52px;border-radius:50%;background:rgba(255,75,114,0.12);color:var(--brand);font-size:1.6rem;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;">
-                📷
+            <!-- CİHAZDAN FOTOĞRAF YÜKLEME ALANI (MAKSİMUM 10 YEREL FOTOĞRAF) -->
+            <div style="background:var(--slate-50);border:2px dashed ${localLimitReached ? 'rgba(225,29,72,0.45)' : 'var(--slate-300)'};border-radius:16px;padding:22px;text-align:center;margin-bottom:18px;">
+              <input type="file" id="wizardPhotoFileInput" accept="image/*" multiple ${localLimitReached ? 'disabled' : ''} onchange="app.onWizardPhotosSelected(this)" style="display:none;" />
+              <div style="width:52px;height:52px;border-radius:50%;background:${localLimitReached ? 'rgba(225,29,72,0.12)' : 'rgba(255,75,114,0.12)'};color:var(--brand);font-size:1.6rem;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;">
+                ${localLimitReached ? '🔒' : '📷'}
               </div>
               <h4 style="font-size:1.02rem;font-weight:700;color:var(--slate-900);margin-bottom:4px;">
                 Cihazınızdan Fotoğraf Ekleyin
               </h4>
-              <p style="font-size:0.82rem;color:var(--slate-500);margin-bottom:14px;">
-                Bilgisayarınız veya telefonunuzdan tekli veya çoklu fotoğraf seçebilirsiniz (JPG, PNG, WEBP)
+              <p style="font-size:0.82rem;color:var(--slate-500);margin-bottom:10px;">
+                Bilgisayarınız veya telefonunuzdan tekli veya çoklu fotoğraf seçebilirsiniz (JPG, PNG, WEBP • En fazla ${MAX_LOCAL_PHOTOS} adet)
               </p>
-              <button type="button" class="btn" style="background:linear-gradient(135deg, #ff6b8b 0%, #ff4b72 100%);color:#fff;border-radius:999px;padding:10px 22px;font-weight:700;font-size:0.88rem;box-shadow:0 6px 18px -2px rgba(255,75,114,0.42);display:inline-flex;align-items:center;gap:8px;cursor:pointer;" onclick="document.getElementById('wizardPhotoFileInput').click()">
-                <span>📷 Cihazımdan Fotoğraf Seç / Yükle</span>
+              <div style="margin-bottom:14px;">
+                <span class="status-pill ${localLimitReached ? 'cancelled' : 'active'}" style="font-size:0.78rem;padding:5px 12px;">
+                  ${localLimitReached
+                    ? `🔒 Yerel Fotoğraf Sınırı Doldu (${localPhotoCount} / ${MAX_LOCAL_PHOTOS})`
+                    : `📁 Yerel Fotoğraf Hakkı: ${localPhotoCount} / ${MAX_LOCAL_PHOTOS} (Kalan: ${MAX_LOCAL_PHOTOS - localPhotoCount})`
+                  }
+                </span>
+              </div>
+              <button type="button"
+                      class="btn"
+                      ${localLimitReached ? 'disabled' : ''}
+                      style="background:${localLimitReached ? 'var(--slate-300)' : 'linear-gradient(135deg, #ff6b8b 0%, #ff4b72 100%)'};color:${localLimitReached ? 'var(--slate-600)' : '#fff'};border-radius:999px;padding:10px 22px;font-weight:700;font-size:0.88rem;box-shadow:${localLimitReached ? 'none' : '0 6px 18px -2px rgba(255,75,114,0.42)'};display:inline-flex;align-items:center;gap:8px;cursor:${localLimitReached ? 'not-allowed' : 'pointer'};"
+                      onclick="${localLimitReached ? "app.toast('Cihazınızdan en fazla 10 adet fotoğraf yükleyebilirsiniz.', 'error')" : "document.getElementById('wizardPhotoFileInput').click()"}">
+                <span>${localLimitReached ? '🔒 Maksimum 10 Fotoğraf Sınırına Ulaşıldı' : '📷 Cihazımdan Fotoğraf Seç / Yükle'}</span>
               </button>
             </div>
 
@@ -966,9 +1021,11 @@ Object.assign(app, {
             <div style="display:flex;flex-direction:column;gap:12px;">
               ${(w.photos || []).length === 0 ? `
                 <div style="padding:28px;border:2px dashed var(--slate-200);border-radius:14px;text-align:center;color:var(--slate-500);font-size:0.86rem;">
-                  📷 Henüz fotoğraf eklenmedi. Yukarıdaki alandan cihazınızdan fotoğraf seçerek veya görsel bağlantısı girerek galerinizi oluşturabilirsiniz.
+                  📷 Henüz fotoğraf eklenmedi. Yukarıdaki alandan cihazınızdan fotoğraf seçerek (maks. ${MAX_LOCAL_PHOTOS} adet) veya görsel bağlantısı girerek galerinizi oluşturabilirsiniz.
                 </div>
-              ` : (w.photos || []).map((p, idx) => `
+              ` : (w.photos || []).map((p, idx) => {
+                const isLocalPhoto = p.source === 'local' || String(p.url || '').startsWith('data:image/');
+                return `
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px;border:1px solid var(--slate-200);border-radius:12px;background:${p.isCover ? 'var(--brand-soft)' : '#fff'};">
                   <div style="display:flex;align-items:center;gap:12px;">
                     <img src="${this.escapeHtml(p.url)}" style="width:92px;height:64px;border-radius:8px;object-fit:cover;" />
@@ -976,8 +1033,9 @@ Object.assign(app, {
                       <div style="font-weight:800;font-size:0.9rem;">
                         #${idx + 1} — ${this.escapeHtml(p.caption || 'Mülk Fotoğrafı')}
                         ${p.isCover ? `<span class="status-pill active" style="margin-left:6px;">★ Vitrin Görseli</span>` : ''}
+                        ${isLocalPhoto ? `<span class="status-pill pending" style="margin-left:6px;font-size:0.68rem;">📁 Yerel</span>` : ''}
                       </div>
-                      <div style="font-size:0.75rem;color:var(--slate-500);max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${this.escapeHtml(p.url)}</div>
+                      <div style="font-size:0.75rem;color:var(--slate-500);max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${isLocalPhoto ? 'Cihazdan yüklenen yerel fotoğraf' : this.escapeHtml(p.url)}</div>
                     </div>
                   </div>
                   <div style="display:flex;gap:6px;">
@@ -987,9 +1045,11 @@ Object.assign(app, {
                     <button class="btn btn-danger btn-sm" onclick="app.removeWizardPhoto(${idx})">🗑️</button>
                   </div>
                 </div>
-              `).join('')}
+              `;
+              }).join('')}
             </div>
-          ` : ''}
+          `;
+          })() : ''}
 
           ${step === 5 ? `
             <h3 style="margin-bottom:14px;">Adım 5: Fiyat, İndirim ve Müsaitlik Yönetimi (Taban Fiyat, İndirimli Fiyat, Kampanya Notu ve Takvim)</h3>
@@ -1043,13 +1103,19 @@ Object.assign(app, {
 
             <div style="border-top:1px solid var(--slate-200);padding-top:16px;margin-top:10px;">
               <h4 style="margin-bottom:10px;">📈 Dönemsel Fiyat Çarpanları (Sezon / Yılbaşı / Bayram)</h4>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-                <input type="text" id="seasonLabel" class="form-control" style="flex:1.4;" placeholder="Dönem Adı (Örn: Yaz Sezonu / Yılbaşı)" />
-                <input type="date" id="seasonStart" class="form-control" style="flex:1;" value="" />
-                <input type="date" id="seasonEnd" class="form-control" style="flex:1;" value="" />
-                <input type="number" id="seasonMult" step="0.05" class="form-control" style="width:140px;" value="" placeholder="Çarpan (Örn: 1.35)" />
-                <button type="button" class="btn btn-dark btn-sm" onclick="app.addWizardSeasonMultiplier()">+ Dönem Çarpanı Ekle</button>
-              </div>
+              ${(() => {
+                const nowLocal = new Date();
+                const minTodayStr = `${nowLocal.getFullYear()}-${String(nowLocal.getMonth() + 1).padStart(2, '0')}-${String(nowLocal.getDate()).padStart(2, '0')}`;
+                return `
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                    <input type="text" id="seasonLabel" class="form-control" style="flex:1.4;" placeholder="Dönem Adı (Örn: Yaz Sezonu / Yılbaşı)" />
+                    <input type="date" id="seasonStart" class="form-control" style="flex:1;" min="${minTodayStr}" value="" />
+                    <input type="date" id="seasonEnd" class="form-control" style="flex:1;" min="${minTodayStr}" value="" />
+                    <input type="number" id="seasonMult" step="0.05" class="form-control" style="width:140px;" value="" placeholder="Çarpan (Örn: 1.35)" />
+                    <button type="button" class="btn btn-dark btn-sm" onclick="app.addWizardSeasonMultiplier()">+ Dönem Çarpanı Ekle</button>
+                  </div>
+                `;
+              })()}
               <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
                 ${(w.seasonalMultipliers || []).map((s, idx) => `
                   <span class="status-pill pending" style="padding:6px 12px;">
@@ -1065,9 +1131,16 @@ Object.assign(app, {
                 const MONTHS_TR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
                 const MONTHS_SHORT_TR = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
                 const now = new Date();
-                const wizDate = this.wizardCalendarViewDate || new Date(now.getFullYear(), now.getMonth(), 1);
+                const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+                const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+                let wizDate = this.wizardCalendarViewDate || currentMonthStart;
+                if (wizDate.getFullYear() < currentMonthStart.getFullYear() || (wizDate.getFullYear() === currentMonthStart.getFullYear() && wizDate.getMonth() < currentMonthStart.getMonth())) {
+                  wizDate = currentMonthStart;
+                  this.wizardCalendarViewDate = currentMonthStart;
+                }
                 const wYear = wizDate.getFullYear();
                 const wMonth = wizDate.getMonth();
+                const isAtCurrentMonth = (wYear === currentMonthStart.getFullYear() && wMonth === currentMonthStart.getMonth());
                 const wDaysTotal = new Date(wYear, wMonth + 1, 0).getDate();
                 let wStartDow = new Date(wYear, wMonth, 1).getDay();
                 wStartDow = wStartDow === 0 ? 7 : wStartDow;
@@ -1075,11 +1148,20 @@ Object.assign(app, {
                 const dayCells = Array.from({ length: wDaysTotal }, (_, i) => {
                   const day = i + 1;
                   const dStr = `${wYear}-${String(wMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                  const isBlocked = (w.blockedDates || []).includes(dStr);
+                  const isPast = dStr < todayStr;
+                  const isBlocked = !isPast && (w.blockedDates || []).includes(dStr);
+                  if (isPast) {
+                    return `
+                      <div class="cal-day past disabled" onclick="app.toggleWizardBlockedDate('${dStr}')" title="${dStr} (Geçmiş Tarih — Kilitli)">
+                        <span class="cal-day-num">${day} ${MONTHS_SHORT_TR[wMonth]}</span>
+                        <span class="cal-day-sub">🔒 Geçmiş</span>
+                      </div>
+                    `;
+                  }
                   return `
-                    <div class="cal-day ${isBlocked ? 'blocked' : ''}" onclick="app.toggleWizardBlockedDate('${dStr}')">
-                      <div>${day} ${MONTHS_SHORT_TR[wMonth]}</div>
-                      <div style="font-size:0.65rem;">${isBlocked ? '🔒 Kapalı' : '🟢 Açık'}</div>
+                    <div class="cal-day ${isBlocked ? 'blocked' : 'available'}" style="cursor:pointer;" onclick="app.toggleWizardBlockedDate('${dStr}')" title="${dStr} (${isBlocked ? 'Kapalı — Açmak için tıklayın' : 'Açık — Kapatmak için tıklayın'})">
+                      <span class="cal-day-num">${day} ${MONTHS_SHORT_TR[wMonth]}</span>
+                      <span class="cal-day-sub">${isBlocked ? '⛔ Kapalı' : '🟢 Açık'}</span>
                     </div>
                   `;
                 }).join('');
@@ -1087,12 +1169,16 @@ Object.assign(app, {
                   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
                     <h4 style="margin:0;">📅 Takvim Üzerinden Günleri Açık / Kapalı (Bloklu) Konuma Getirme</h4>
                     <div class="availability-cal-nav">
-                      <button type="button" class="cal-nav-btn" onclick="app.changeWizardCalendarMonth(-1, event)" title="Önceki Ay">‹</button>
+                      <button type="button"
+                              class="cal-nav-btn"
+                              style="${isAtCurrentMonth ? 'opacity:0.35;cursor:not-allowed;' : ''}"
+                              onclick="app.changeWizardCalendarMonth(-1, event)"
+                              title="${isAtCurrentMonth ? 'Geçmiş aylar kilitlidir' : 'Önceki Ay'}">‹</button>
                       <span class="availability-cal-month-label">${MONTHS_TR[wMonth]} ${wYear}</span>
                       <button type="button" class="cal-nav-btn" onclick="app.changeWizardCalendarMonth(1, event)" title="Sonraki Ay">›</button>
                     </div>
                   </div>
-                  <p style="font-size:0.82rem;color:var(--slate-500);margin-bottom:10px;">Kapalı yapmak veya tekrar açmak istediğiniz günlerin üzerine tıklayın.</p>
+                  <p style="font-size:0.82rem;color:var(--slate-500);margin-bottom:10px;">Kapalı yapmak veya tekrar açmak istediğiniz günlerin üzerine tıklayın. <strong>Geçmiş aylar ve bugünden önceki günler kilitlidir.</strong></p>
                   <div class="calendar-weekdays-row">
                     ${['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].map(dn => `<div class="cal-day-header">${dn}</div>`).join('')}
                   </div>
@@ -1132,12 +1218,24 @@ Object.assign(app, {
   },
 
   async onWizardPhotosSelected(inputEl) {
+    const MAX_LOCAL_PHOTOS = 10;
     const files = Array.from((inputEl && inputEl.files) || []);
     if (!files.length) return;
 
     if (!this.state.wizardData) this.state.wizardData = {};
     if (!this.state.wizardData.photos) this.state.wizardData.photos = [];
     const photos = this.state.wizardData.photos;
+
+    const currentLocalCount = photos.filter(p => p && (p.source === 'local' || String(p.url || '').startsWith('data:image/'))).length;
+    const remainingSlots = MAX_LOCAL_PHOTOS - currentLocalCount;
+    if (remainingSlots <= 0) {
+      inputEl.value = '';
+      this.toast(`Cihazınızdan en fazla ${MAX_LOCAL_PHOTOS} adet yerel fotoğraf yükleyebilirsiniz.`, 'error');
+      return;
+    }
+
+    const filesToProcess = files.slice(0, remainingSlots);
+    const skippedCount = files.length - filesToProcess.length;
 
     const processFile = (file) => {
       return new Promise((resolve) => {
@@ -1168,6 +1266,7 @@ Object.assign(app, {
               id: `p_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
               url: compressedUrl,
               caption,
+              source: 'local',
               isCover: photos.length === 0
             });
           };
@@ -1180,7 +1279,7 @@ Object.assign(app, {
     };
 
     let addedCount = 0;
-    for (const file of files) {
+    for (const file of filesToProcess) {
       const photoObj = await processFile(file);
       if (photoObj) {
         photos.push(photoObj);
@@ -1191,8 +1290,10 @@ Object.assign(app, {
     inputEl.value = '';
     this.updateWizardPreviewDom();
     this.renderAll();
-    if (addedCount > 0) {
-      this.toast(`${addedCount} adet fotoğraf cihazınızdan galeriye başarıyla eklendi!`, 'success');
+    if (skippedCount > 0) {
+      this.toast(`Maksimum ${MAX_LOCAL_PHOTOS} yerel fotoğraf sınırı nedeniyle ilk ${addedCount} fotoğraf eklendi (${skippedCount} fotoğraf sınır dışı bırakıldı).`, 'error');
+    } else if (addedCount > 0) {
+      this.toast(`${addedCount} adet fotoğraf cihazınızdan galeriye başarıyla eklendi! (${currentLocalCount + addedCount}/${MAX_LOCAL_PHOTOS})`, 'success');
     }
   },
 
@@ -1260,6 +1361,20 @@ Object.assign(app, {
     const startDate = document.getElementById('seasonStart').value;
     const endDate = document.getElementById('seasonEnd').value;
     const multiplier = Number(document.getElementById('seasonMult').value) || 1.25;
+    const now = new Date();
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    if (!startDate || !endDate) {
+      this.toast('Lütfen sezon çarpanı için başlangıç ve bitiş tarihi seçiniz.', 'error');
+      return;
+    }
+    if (startDate < todayStr || endDate < todayStr) {
+      this.toast('Geçmiş tarihlere sezon çarpanı eklenemez.', 'error');
+      return;
+    }
+    if (endDate < startDate) {
+      this.toast('Bitiş tarihi başlangıç tarihinden önce olamaz.', 'error');
+      return;
+    }
     this.state.wizardData.seasonalMultipliers.push({
       id: `s_${Date.now()}`,
       label,
@@ -1278,12 +1393,25 @@ Object.assign(app, {
   changeWizardCalendarMonth(delta, event) {
     if (event) event.stopPropagation();
     const now = new Date();
-    const cur = this.wizardCalendarViewDate || new Date(now.getFullYear(), now.getMonth(), 1);
-    this.wizardCalendarViewDate = new Date(cur.getFullYear(), cur.getMonth() + delta, 1);
+    const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const cur = this.wizardCalendarViewDate || currentMonthStart;
+    const target = new Date(cur.getFullYear(), cur.getMonth() + delta, 1);
+    if (target.getFullYear() < currentMonthStart.getFullYear() || (target.getFullYear() === currentMonthStart.getFullYear() && target.getMonth() < currentMonthStart.getMonth())) {
+      this.wizardCalendarViewDate = currentMonthStart;
+      this.toast('Geçmiş aylar kilitlidir; yalnızca güncel ay ve ileri tarihler düzenlenebilir.', 'error');
+      return;
+    }
+    this.wizardCalendarViewDate = target;
     this.renderAll();
   },
 
   toggleWizardBlockedDate(dateStr) {
+    const now = new Date();
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    if (dateStr < todayStr) {
+      this.toast('Geçmiş tarihler kilitlidir, seçim yapılamaz.', 'error');
+      return;
+    }
     const arr = this.state.wizardData.blockedDates || [];
     const idx = arr.indexOf(dateStr);
     if (idx >= 0) arr.splice(idx, 1);
@@ -1314,6 +1442,14 @@ Object.assign(app, {
     if (!w.basePrice || Number(w.basePrice) <= 0) {
       this.toast('Lütfen Adım 5\'ten gecelik taban fiyatı giriniz.', 'error');
       this.state.wizardStep = 5;
+      this.renderAll();
+      return;
+    }
+
+    const localPhotosCount = (w.photos || []).filter(p => p && (p.source === 'local' || String(p.url || '').startsWith('data:image/'))).length;
+    if (localPhotosCount > 10) {
+      this.toast('Cihazınızdan en fazla 10 adet yerel fotoğraf yükleyebilirsiniz. Lütfen fazla fotoğrafları kaldırın.', 'error');
+      this.state.wizardStep = 4;
       this.renderAll();
       return;
     }
@@ -1350,7 +1486,7 @@ Object.assign(app, {
     }
 
     try {
-      if (this.state.user && this.state.user.id) {
+      if (!w.id && this.state.user && this.state.user.id) {
         w.hostId = this.state.user.id;
       }
       if (w.id) {

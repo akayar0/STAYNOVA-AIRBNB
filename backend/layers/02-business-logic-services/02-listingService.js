@@ -25,8 +25,17 @@ const listingService = {
       ? body.photos
       : [{ id: `p_${Date.now()}`, url: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80', caption: 'Vitrin Görseli', isCover: true }];
 
+    const localPhotoCount = photos.filter(p => p && (p.source === 'local' || String(p.url || '').startsWith('data:image/'))).length;
+    if (localPhotoCount > 10) {
+      return { status: 400, data: { error: 'Cihazınızdan en fazla 10 adet yerel fotoğraf yükleyebilirsiniz.' } };
+    }
+
+    const ownerHostId = authUser.role === 'admin' && body.hostId
+      ? Number(body.hostId)
+      : Number(authUser.id);
+
     const created = listingRepository.createListing({
-      hostId: Number(body.hostId || authUser.id),
+      hostId: ownerHostId,
       title: body.title || 'Yeni Konaklama İlanı',
       description: body.description || '',
       propertyType: propType,
@@ -72,6 +81,13 @@ const listingService = {
     }
     if (existing.host_id !== authUser.id && authUser.role !== 'admin') {
       return { status: 403, data: { error: 'Bu ilanı düzenleme yetkiniz yok.' } };
+    }
+
+    if (Array.isArray(body.photos)) {
+      const localPhotoCount = body.photos.filter(p => p && (p.source === 'local' || String(p.url || '').startsWith('data:image/'))).length;
+      if (localPhotoCount > 10) {
+        return { status: 400, data: { error: 'Cihazınızdan en fazla 10 adet yerel fotoğraf yükleyebilirsiniz.' } };
+      }
     }
 
     const propType = body.propertyType || existing.property_type;

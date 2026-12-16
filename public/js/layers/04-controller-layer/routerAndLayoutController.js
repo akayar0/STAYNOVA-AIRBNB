@@ -27,6 +27,9 @@ Object.assign(app, {
       localStorage.setItem('staynova_theme', normalized);
     } catch (_) {}
     this.updateThemeToggleButtons();
+    if (typeof this.updateWorldMapTheme === 'function') {
+      this.updateWorldMapTheme();
+    }
   },
 
   toggleTheme(event) {
@@ -41,7 +44,6 @@ Object.assign(app, {
   renderThemeToggleHtml() {
     const isDark = this.getCurrentTheme() === 'dark';
     const icon = isDark ? '☀️' : '🌙';
-    const label = isDark ? 'Açık Mod' : 'Karanlık Mod';
     const title = isDark ? 'Açık Moda Geç' : 'Karanlık Moda Geç';
     return `
       <button type="button"
@@ -50,7 +52,6 @@ Object.assign(app, {
               title="${title}"
               aria-label="${title}">
         <span class="theme-toggle-icon">${icon}</span>
-        <span class="theme-toggle-label">${label}</span>
       </button>
     `;
   },
@@ -58,16 +59,53 @@ Object.assign(app, {
   updateThemeToggleButtons() {
     const isDark = this.getCurrentTheme() === 'dark';
     const icon = isDark ? '☀️' : '🌙';
-    const label = isDark ? 'Açık Mod' : 'Karanlık Mod';
     const title = isDark ? 'Açık Moda Geç' : 'Karanlık Moda Geç';
     document.querySelectorAll('.theme-toggle-btn').forEach(btn => {
       btn.setAttribute('title', title);
       btn.setAttribute('aria-label', title);
       const iconEl = btn.querySelector('.theme-toggle-icon');
-      const labelEl = btn.querySelector('.theme-toggle-label');
       if (iconEl) iconEl.textContent = icon;
-      if (labelEl) labelEl.textContent = label;
     });
+  },
+
+  renderHostModeToggleHtml() {
+    const u = this.state.user;
+    if (u && u.role === 'admin') return '';
+    const isHost = Boolean(u && u.role === 'host');
+    const title = !u
+      ? 'Ev Sahipliği yapmak için giriş yapın'
+      : isHost
+        ? 'Ev Sahipliği modu aktif — Misafir moduna dönmek için tıklayın'
+        : 'Ev Sahipliği moduna geç ve ilanlarını yönet';
+    return `
+      <button type="button"
+              class="host-mode-nav-btn ${isHost ? 'is-host-active' : ''}"
+              onclick="app.toggleHostModeFromNavbar(event)"
+              aria-pressed="${isHost ? 'true' : 'false'}"
+              title="${title}">
+        ${isHost ? '<span class="host-mode-dot" aria-hidden="true"></span>' : ''}
+        <span class="host-mode-label">Ev Sahipliği Yapın</span>
+      </button>
+    `;
+  },
+
+  async toggleHostModeFromNavbar(event) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    this.closeMobileNav();
+    if (typeof this.closeUserMenu === 'function') this.closeUserMenu();
+    if (!this.state.user) {
+      this.toast('Ev sahipliği modunu açmak için lütfen giriş yapın veya üye olun.', 'info');
+      this.openAuthPortal('guest');
+      return;
+    }
+    if (this.state.user.role === 'admin') return;
+    const nextRole = this.state.user.role === 'host' ? 'guest' : 'host';
+    if (typeof this.switchUserRole === 'function') {
+      await this.switchUserRole(nextRole);
+    }
   },
 
   mobileNavOpen: false,
@@ -320,10 +358,11 @@ Object.assign(app, {
     this.triggerAuthHomeRedirect('logout');
   },
 
-  openAuthPortal(role = 'guest', mode = 'login') {
-    this.state.authPortal.activeRole = role === 'host' ? 'host' : 'guest';
-    this.state.authPortal.registerRole = this.state.authPortal.activeRole;
-    this.state.authPortal.mode = mode === 'register' ? 'register' : 'login';
+  openAuthPortal(modeOrRole = 'login', maybeMode = null) {
+    const resolvedMode = (maybeMode === 'register' || maybeMode === 'login')
+      ? maybeMode
+      : (modeOrRole === 'register' ? 'register' : 'login');
+    this.state.authPortal.mode = resolvedMode;
     this.navigate('auth');
   },
 
@@ -538,6 +577,14 @@ Object.assign(app, {
     };
 
     updateDom();
+
+    if (this.state.currentView === 'explore' && this.state.filters && this.state.filters.showMap) {
+      if (typeof this.initInteractiveWorldMap === 'function') {
+        setTimeout(() => this.initInteractiveWorldMap(), 0);
+      }
+    } else if (typeof this.destroyInteractiveWorldMap === 'function') {
+      this.destroyInteractiveWorldMap();
+    }
   },
 
   renderHeader() {
@@ -597,12 +644,20 @@ Object.assign(app, {
       }
     }
 
-    navEl.innerHTML = tabs.map(t => `
-      <button class="nav-tab ${cv === t.id || (t.id === 'host' && cv === 'wizard') ? 'active' : ''}" onclick="app.navigate('${t.id}')">
+    const hostTabAnim = this._hostTabAnim || null;
+    this._hostTabAnim = null;
+
+    navEl.innerHTML = tabs.map(t => {
+      const isHostTab = t.id === 'host';
+      const animClass = (isHostTab && hostTabAnim === 'enter') ? ' nav-tab-host-enter' : '';
+      const idAttr = isHostTab ? ' id="navHostTab"' : '';
+      return `
+      <button${idAttr} class="nav-tab ${cv === t.id || (isHostTab && cv === 'wizard') ? 'active' : ''}${animClass}" onclick="app.navigate('${t.id}')">
         <span>${t.label}</span>
         ${t.badge ? `<span class="nav-badge">${t.badge}</span>` : ''}
       </button>
-    `).join('');
+    `;
+    }).join('');
     navEl.classList.toggle('mobile-open', Boolean(this.mobileNavOpen));
 
     if (u) {
@@ -610,6 +665,7 @@ Object.assign(app, {
       const totalNotifCount = (Number(financeBadge) || 0) + (Number(unreadMsgCount) || 0);
 
       userEl.innerHTML = `
+        ${this.renderHostModeToggleHtml()}
         ${this.renderThemeToggleHtml()}
         <div class="user-menu-wrapper" style="position:relative;">
           <div class="user-avatar-btn" onclick="app.toggleUserMenu(event)" title="${this.escapeHtml(u.name)} (${roleLabels[u.role] || u.role})">
@@ -661,6 +717,7 @@ Object.assign(app, {
       `;
     } else {
       userEl.innerHTML = `
+        ${this.renderHostModeToggleHtml()}
         ${this.renderThemeToggleHtml()}
         <button class="btn btn-primary btn-sm" onclick="app.openAuthPortal('guest')" style="font-size:0.92rem;padding:8px 18px;">🔐 Giriş / Kayıt Ol</button>
         ${this.renderMobileHamburgerBtnHtml()}

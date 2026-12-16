@@ -1,6 +1,7 @@
 // KATMAN 2: İŞ MANTIĞI VE SERVİS KATMANI (Business Logic Layer - Service) -> 9. Admin Yönetimi
 const { adminRepository } = require('../01-data-access-repositories/09-adminRepository');
 const { userRepository } = require('../01-data-access-repositories/01-userRepository');
+const { reviewService } = require('./06-reviewService');
 const { formatUser } = require('../../middleware/authMiddleware');
 const { enrichListing, enrichReservation } = require('../../services/pricingAndAvailabilityService');
 
@@ -57,10 +58,14 @@ const adminService = {
           guestId: rv.guest_id,
           guestName: rv.guest_name,
           guestEmail: rv.guest_email,
-          cleanlinessRating: rv.cleanliness_rating,
-          locationRating: rv.location_rating,
-          communicationRating: rv.communication_rating,
-          overallRating: rv.overall_rating,
+          cleanlinessRating: Number(rv.cleanliness_rating || 5),
+          locationRating: Number(rv.location_rating || 5),
+          communicationRating: Number(rv.communication_rating || 5),
+          accuracyRating: Number(rv.accuracy_rating || 5),
+          checkinRating: Number(rv.checkin_rating || 5),
+          valueRating: Number(rv.value_rating || 5),
+          safetyRating: Number(rv.safety_rating || 5),
+          overallRating: Number(rv.overall_rating || 5),
           comment: rv.comment,
           status: rv.status,
           reportReason: rv.report_reason || '',
@@ -115,6 +120,25 @@ const adminService = {
         data: { message: 'Yorum incelendi ve onaylandı.' }
       };
     }
+  },
+
+  triggerListingQualityEnforcement(listingId) {
+    const res = reviewService.evaluateListingQualityAndWarnings(listingId, null);
+    if (!res.triggered) {
+      return {
+        status: 200,
+        data: { message: 'Bu ilan 2,5 yıldız eşiğinin üzerinde; ihtar veya kaldırma gerekmiyor.', qualityAction: res }
+      };
+    }
+    return {
+      status: 200,
+      data: {
+        message: res.action === 'auto_removed'
+          ? `Tekrarlanan düşük puanlar (${res.criteriaSummary}) nedeniyle ilan otomatik olarak yayından kaldırıldı ve ev sahibine bildirildi.`
+          : `Düşük puanlar (${res.criteriaSummary}) nedeniyle ev sahibine otomatik kalite ihtarı (#${res.warningCount}) gönderildi.`,
+        qualityAction: res
+      }
+    };
   }
 };
 

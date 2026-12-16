@@ -165,13 +165,171 @@ function initDb() {
   try {
     db.exec("ALTER TABLE users ADD COLUMN status_reason TEXT DEFAULT ''");
   } catch (_) {}
+  try {
+    db.exec("ALTER TABLE payments ADD COLUMN iyzico_payment_id TEXT DEFAULT ''");
+  } catch (_) {}
+  try {
+    db.exec("ALTER TABLE payments ADD COLUMN iyzico_transaction_id TEXT DEFAULT ''");
+  } catch (_) {}
+  try {
+    db.exec("ALTER TABLE payments ADD COLUMN payment_provider TEXT DEFAULT 'staynova'");
+  } catch (_) {}
+  try {
+    db.exec("ALTER TABLE reviews ADD COLUMN accuracy_rating INTEGER NOT NULL DEFAULT 5");
+  } catch (_) {}
+  try {
+    db.exec("ALTER TABLE reviews ADD COLUMN checkin_rating INTEGER NOT NULL DEFAULT 5");
+  } catch (_) {}
+  try {
+    db.exec("ALTER TABLE reviews ADD COLUMN value_rating INTEGER NOT NULL DEFAULT 5");
+  } catch (_) {}
+  try {
+    db.exec("ALTER TABLE reviews ADD COLUMN safety_rating INTEGER NOT NULL DEFAULT 5");
+  } catch (_) {}
+  try {
+    db.exec("ALTER TABLE listings ADD COLUMN warning_count INTEGER NOT NULL DEFAULT 0");
+  } catch (_) {}
+  try {
+    db.exec("ALTER TABLE listings ADD COLUMN warning_history_json TEXT NOT NULL DEFAULT '[]'");
+  } catch (_) {}
+  // Mevcut düşük puanlı şikayetli yorumların yeni kriterlerini gerçekçi olarak senkronize et
+  try {
+    db.prepare(`
+      UPDATE reviews
+      SET accuracy_rating = 2, checkin_rating = 2, value_rating = 1, safety_rating = 2
+      WHERE overall_rating < 2.5 AND accuracy_rating = 5 AND value_rating = 5
+    `).run();
+  } catch (_) {}
 
   const countRow = db.prepare('SELECT COUNT(*) as cnt FROM users').get();
   if (countRow.cnt === 0) {
     seedDatabase();
   }
+  ensureAdditionalSeedUsers();
   ensureGlobalListings();
   exportReadableDatabaseFiles();
+}
+
+const ADDITIONAL_SEED_USERS = [
+  {
+    name: 'Deniz Aydın',
+    email: 'deniz.aydin@staynova.com',
+    password: 'Deniz2026!',
+    role: 'guest',
+    phone: '+90 532 614 88 21',
+    avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=300&q=80',
+    bio: 'Fotoğrafçı ve hafta sonu doğa rotaları tutkunu. Ege kıyıları ve Karadeniz yaylalarını keşfetmeyi seviyorum.',
+    city: 'İzmir',
+    status: 'active',
+    createdAt: '2026-06-02T09:30:00Z'
+  },
+  {
+    name: 'Caner Koç',
+    email: 'caner.koc@staynova.com',
+    password: 'Caner2026!',
+    role: 'host',
+    phone: '+90 541 725 34 19',
+    avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=300&q=80',
+    bio: 'Fethiye ve Göcek bölgesinde butik taş ev ve deniz manzaralı yazlık mülk işletmecisiyim.',
+    city: 'Muğla',
+    status: 'active',
+    createdAt: '2026-06-14T11:15:00Z'
+  },
+  {
+    name: 'Selin Öztürk',
+    email: 'selin.ozturk@staynova.com',
+    password: 'Selin2026!',
+    role: 'guest',
+    phone: '+90 536 482 11 04',
+    avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=300&q=80',
+    bio: 'İç mimar ve gastronomi gezgini. Tarihi dokusu korunmuş butik konaklamaları tercih ediyorum.',
+    city: 'Ankara',
+    status: 'active',
+    createdAt: '2026-07-05T14:45:00Z'
+  },
+  {
+    name: 'Emre Yıldız',
+    email: 'emre.yildiz@staynova.com',
+    password: 'Emre2026!',
+    role: 'host',
+    phone: '+90 538 910 56 72',
+    avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=300&q=80',
+    bio: 'Kapadokya Ürgüp ve Avanos bölgesinde teraslı mağara süitleri ve butik otel odaları yönetiyorum.',
+    city: 'Nevşehir',
+    status: 'active',
+    createdAt: '2026-07-19T08:20:00Z'
+  },
+  {
+    name: 'Ayşe Karahan',
+    email: 'ayse.karahan@staynova.com',
+    password: 'Ayse2026!',
+    role: 'guest',
+    phone: '+90 545 309 47 65',
+    avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=300&q=80',
+    bio: 'Akademisyen ve aile tatili planlayıcısı. Geniş bahçeli ve çocuk dostu evleri tercih ediyorum.',
+    city: 'Antalya',
+    status: 'active',
+    createdAt: '2026-08-11T16:10:00Z'
+  },
+  {
+    name: 'Kaan Polat',
+    email: 'kaan.polat@staynova.com',
+    password: 'Kaan2026!',
+    role: 'guest',
+    phone: '+90 539 218 93 40',
+    avatar: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=300&q=80',
+    bio: 'Ürün tasarımcısı ve uzaktan çalışan gezgin. Şehir içi modern loft dairelerde konaklamayı seviyorum.',
+    city: 'İstanbul',
+    status: 'active',
+    createdAt: '2026-09-03T12:00:00Z'
+  },
+  {
+    name: 'Derya Aksoy',
+    email: 'derya.aksoy@staynova.com',
+    password: 'Derya2026!',
+    role: 'host',
+    phone: '+90 542 867 15 29',
+    avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=300&q=80',
+    bio: 'Doğu Karadeniz yaylalarında ahşap dağ evleri ve şömineli bungalov işletmecisiyim.',
+    city: 'Rize',
+    status: 'active',
+    createdAt: '2026-09-21T10:05:00Z'
+  }
+];
+
+function ensureAdditionalSeedUsers() {
+  const defaultPrefs = JSON.stringify({
+    currency: 'TRY',
+    language: 'tr-TR',
+    emailNotifications: true,
+    smsNotifications: true,
+    marketingNotifications: false,
+    darkMode: false
+  });
+  const checkStmt = db.prepare('SELECT id FROM users WHERE LOWER(email) = LOWER(?)');
+  const insertStmt = db.prepare(`
+    INSERT INTO users (name, email, password_hash, role, phone, avatar, bio, city, preferences_json, status, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+
+  for (const u of ADDITIONAL_SEED_USERS) {
+    const exists = checkStmt.get(u.email);
+    if (!exists) {
+      insertStmt.run(
+        u.name,
+        u.email,
+        hashPassword(u.password),
+        u.role,
+        u.phone,
+        u.avatar,
+        u.bio,
+        u.city,
+        defaultPrefs,
+        u.status,
+        u.createdAt
+      );
+    }
+  }
 }
 
 function exportReadableDatabaseFiles() {

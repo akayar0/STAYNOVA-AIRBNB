@@ -47,24 +47,34 @@ function enrichListing(row) {
   let cleanlinessAvg = 0;
   let locationAvg = 0;
   let communicationAvg = 0;
+  let accuracyAvg = 0;
+  let checkinAvg = 0;
+  let valueAvg = 0;
+  let safetyAvg = 0;
   let overallAvg = 0;
 
   if (reviews.length > 0) {
-    cleanlinessAvg = Number((reviews.reduce((a, b) => a + b.cleanliness_rating, 0) / reviews.length).toFixed(2));
-    locationAvg = Number((reviews.reduce((a, b) => a + b.location_rating, 0) / reviews.length).toFixed(2));
-    communicationAvg = Number((reviews.reduce((a, b) => a + b.communication_rating, 0) / reviews.length).toFixed(2));
-    overallAvg = Number((reviews.reduce((a, b) => a + b.overall_rating, 0) / reviews.length).toFixed(2));
+    cleanlinessAvg = Number((reviews.reduce((a, b) => a + Number(b.cleanliness_rating || 5), 0) / reviews.length).toFixed(2));
+    locationAvg = Number((reviews.reduce((a, b) => a + Number(b.location_rating || 5), 0) / reviews.length).toFixed(2));
+    communicationAvg = Number((reviews.reduce((a, b) => a + Number(b.communication_rating || 5), 0) / reviews.length).toFixed(2));
+    accuracyAvg = Number((reviews.reduce((a, b) => a + Number(b.accuracy_rating || 5), 0) / reviews.length).toFixed(2));
+    checkinAvg = Number((reviews.reduce((a, b) => a + Number(b.checkin_rating || 5), 0) / reviews.length).toFixed(2));
+    valueAvg = Number((reviews.reduce((a, b) => a + Number(b.value_rating || 5), 0) / reviews.length).toFixed(2));
+    safetyAvg = Number((reviews.reduce((a, b) => a + Number(b.safety_rating || 5), 0) / reviews.length).toFixed(2));
+    overallAvg = Number((reviews.reduce((a, b) => a + Number(b.overall_rating || 5), 0) / reviews.length).toFixed(2));
   }
 
   let amenities = [];
   let photos = [];
   let seasonalMultipliers = [];
   let blockedDates = [];
+  let warningHistory = [];
 
   try { amenities = JSON.parse(row.amenities_json || '[]'); } catch (_) {}
   try { photos = JSON.parse(row.photos_json || '[]'); } catch (_) {}
   try { seasonalMultipliers = JSON.parse(row.seasonal_multipliers_json || '[]'); } catch (_) {}
   try { blockedDates = JSON.parse(row.blocked_dates_json || '[]'); } catch (_) {}
+  try { warningHistory = JSON.parse(row.warning_history_json || '[]'); } catch (_) {}
 
   const bookedDates = getListingBookedDates(row.id);
   const coverPhoto = (photos.find(p => p.isCover) || photos[0] || { url: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1000&q=80' }).url;
@@ -109,6 +119,8 @@ function enrichListing(row) {
     cancellationPolicy: row.cancellation_policy,
     status: row.status,
     moderationNote: row.moderation_note,
+    warningCount: Number(row.warning_count || 0),
+    warningHistory,
     createdAt: row.created_at,
     rating: overallAvg,
     reviewCount: reviews.length,
@@ -116,6 +128,10 @@ function enrichListing(row) {
       cleanliness: cleanlinessAvg,
       location: locationAvg,
       communication: communicationAvg,
+      accuracy: accuracyAvg,
+      checkin: checkinAvg,
+      value: valueAvg,
+      safety: safetyAvg,
       overall: overallAvg
     },
     reviews: reviews.map(rv => ({
@@ -125,10 +141,14 @@ function enrichListing(row) {
       guestId: rv.guest_id,
       guestName: rv.guest_name,
       guestAvatar: rv.guest_avatar,
-      cleanlinessRating: rv.cleanliness_rating,
-      locationRating: rv.location_rating,
-      communicationRating: rv.communication_rating,
-      overallRating: rv.overall_rating,
+      cleanlinessRating: Number(rv.cleanliness_rating || 5),
+      locationRating: Number(rv.location_rating || 5),
+      communicationRating: Number(rv.communication_rating || 5),
+      accuracyRating: Number(rv.accuracy_rating || 5),
+      checkinRating: Number(rv.checkin_rating || 5),
+      valueRating: Number(rv.value_rating || 5),
+      safetyRating: Number(rv.safety_rating || 5),
+      overallRating: Number(rv.overall_rating || 5),
       comment: rv.comment,
       hostReply: rv.host_reply || '',
       status: rv.status,
@@ -278,6 +298,9 @@ function enrichReservation(r) {
       cardBrand: payment.card_brand,
       installments: payment.installments,
       paymentStatus: payment.payment_status,
+      iyzicoPaymentId: payment.iyzico_payment_id || '',
+      iyzicoTransactionId: payment.iyzico_transaction_id || '',
+      paymentProvider: payment.payment_provider || 'staynova',
       createdAt: payment.created_at
     } : null
   };

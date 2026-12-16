@@ -140,6 +140,91 @@
   transform: none !important;
 }
 
+/* İlan Yönetimi Sekmesi Yumuşak Geliş / Gidiş Animasyonu (Ev Sahipliği Yapın Geçişi) */
+@keyframes hostTabEnter {
+  0% {
+    opacity: 0;
+    max-width: 0;
+    padding-left: 0;
+    padding-right: 0;
+    margin-left: -4px;
+    border-color: transparent;
+    transform: translateX(14px) scale(0.88);
+    filter: blur(3px);
+  }
+  58% {
+    opacity: 1;
+    max-width: 220px;
+    padding-left: 11px;
+    padding-right: 11px;
+    margin-left: 0;
+    transform: translateX(-1px) scale(1.02);
+    filter: blur(0);
+    background: rgba(255, 56, 92, 0.13);
+    border-color: rgba(255, 56, 92, 0.34);
+    box-shadow: 0 4px 14px rgba(255, 56, 92, 0.18);
+  }
+  100% {
+    opacity: 1;
+    max-width: 220px;
+    padding-left: 11px;
+    padding-right: 11px;
+    margin-left: 0;
+    transform: translateX(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes hostTabLeave {
+  0% {
+    opacity: 1;
+    max-width: 220px;
+    padding-left: 11px;
+    padding-right: 11px;
+    margin-left: 0;
+    transform: translateX(0) scale(1);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    max-width: 0;
+    padding-left: 0;
+    padding-right: 0;
+    margin-left: -4px;
+    border-color: transparent;
+    transform: translateX(14px) scale(0.88);
+    filter: blur(3px);
+  }
+}
+
+.nav-tab.nav-tab-host-enter {
+  overflow: hidden;
+  will-change: max-width, opacity, transform, padding;
+  animation: hostTabEnter 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.nav-tab.nav-tab-host-leave {
+  overflow: hidden;
+  pointer-events: none;
+  will-change: max-width, opacity, transform, padding;
+  animation: hostTabLeave 0.36s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes hostDotPop {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
 .nav-badge {
   background: var(--brand);
   color: #fff;
@@ -165,12 +250,12 @@
   padding-right: 4px;
 }
 
-/* Profil Resminin Hemen Solundaki Modern Tema Değiştirme (Açık / Karanlık Mod) Butonu */
-.theme-toggle-btn {
+/* Üst Menü Ev Sahipliği Modu Geçiş Butonu (Tema Butonunun Hemen Solunda) */
+.host-mode-nav-btn {
   height: 40px;
-  padding: 0 13px;
+  padding: 0 15px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.88);
   border: 1.5px solid rgba(226, 232, 240, 0.95);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -180,8 +265,9 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  font-size: 0.82rem;
-  font-weight: 600 !important;
+  font-size: 0.84rem;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
   transition:
     transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
@@ -191,6 +277,81 @@
     box-shadow 0.25s ease;
   user-select: none;
   -webkit-user-select: none;
+}
+
+.host-mode-nav-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--brand);
+  color: var(--brand);
+  box-shadow: 0 4px 14px rgba(255, 56, 92, 0.16);
+}
+
+.host-mode-nav-btn:active {
+  transform: scale(0.96) !important;
+}
+
+.host-mode-nav-btn.is-host-active {
+  background: rgba(255, 56, 92, 0.1);
+  border-color: rgba(255, 56, 92, 0.48);
+  color: var(--brand);
+  box-shadow: 0 4px 14px rgba(255, 56, 92, 0.16);
+}
+
+.host-mode-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+  flex-shrink: 0;
+  animation: hostDotPop 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+html[data-theme="dark"] .host-mode-nav-btn {
+  background: rgba(30, 41, 59, 0.9);
+  border-color: rgba(71, 85, 105, 0.9);
+  color: #f1f5f9;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="dark"] .host-mode-nav-btn:hover {
+  border-color: #ff4d6d;
+  color: #fda4af;
+  box-shadow: 0 4px 16px rgba(255, 56, 92, 0.25);
+}
+
+html[data-theme="dark"] .host-mode-nav-btn.is-host-active {
+  background: rgba(255, 56, 92, 0.18);
+  border-color: rgba(255, 77, 109, 0.65);
+  color: #fda4af;
+}
+
+/* Profil Resminin Hemen Solundaki Sadece Simge Tema Değiştirme (Açık / Karanlık Mod) Butonu */
+.theme-toggle-btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1.5px solid rgba(226, 232, 240, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--slate-800);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.92rem;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  transition:
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    background 0.25s ease,
+    border-color 0.25s ease,
+    color 0.22s ease,
+    box-shadow 0.25s ease;
+  user-select: none;
+  -webkit-user-select: none;
+  flex-shrink: 0;
 }
 
 .theme-toggle-btn:hover {
@@ -208,12 +369,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   background: rgba(245, 158, 11, 0.14);
   color: #d97706;
-  font-size: 0.92rem;
+  font-size: 1rem;
   line-height: 1;
   transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease, color 0.25s ease;
 }
@@ -238,16 +399,6 @@ html[data-theme="dark"] .theme-toggle-btn:hover {
 html[data-theme="dark"] .theme-toggle-icon {
   background: rgba(129, 140, 248, 0.2);
   color: #a5b4fc;
-}
-
-@media (max-width: 1180px) {
-  .theme-toggle-label {
-    display: none;
-  }
-  .theme-toggle-btn {
-    width: 40px;
-    padding: 0;
-  }
 }
 
 /* Sadece Profil Fotoğrafı Butonu (Navbar Minimal Avatar Trigger) */
@@ -637,6 +788,12 @@ html[data-theme="dark"] .mobile-nav-toggle-btn.open {
 }
 
 @media (max-width: 480px) {
+  .host-mode-nav-btn {
+    height: 36px;
+    padding: 0 10px;
+    font-size: 0.75rem;
+    gap: 5px;
+  }
   .user-avatar-btn,
   .theme-toggle-btn,
   .mobile-nav-toggle-btn {

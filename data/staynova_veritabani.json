@@ -95,6 +95,118 @@
       "reset_code": null,
       "created_at": "2026-05-12T16:40:00Z",
       "status_reason": ""
+    },
+    {
+      "id": 7,
+      "name": "Deniz Aydın",
+      "email": "deniz.aydin@staynova.com",
+      "password_hash": "scrypt$bd016b1168939e379b97f4c3c3ee52d2$b64e39cc2f6719391e53c243eda91e1a7a689bf18cc2ab239de117e9035a6993568d9fbbe43971f5382b9c76a68263a9f02c0cd437392549c5f9847aa5af26fe",
+      "role": "guest",
+      "phone": "+90 532 614 88 21",
+      "avatar": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=300&q=80",
+      "bio": "Fotoğrafçı ve hafta sonu doğa rotaları tutkunu. Ege kıyıları ve Karadeniz yaylalarını keşfetmeyi seviyorum.",
+      "city": "İzmir",
+      "preferences_json": "{\"currency\":\"TRY\",\"language\":\"tr-TR\",\"emailNotifications\":true,\"smsNotifications\":true,\"marketingNotifications\":false,\"darkMode\":false}",
+      "status": "active",
+      "reset_code": null,
+      "created_at": "2026-06-02T09:30:00Z",
+      "status_reason": ""
+    },
+    {
+      "id": 8,
+      "name": "Caner Koç",
+      "email": "caner.koc@staynova.com",
+      "password_hash": "scrypt$87a3385992e30f61bf49ecb71630f422$6fb92e9d6895bf807e080f61145ac3683b4c20c4902c0fc66585519855e4d6a9e8ada84f8f9fd01c7ad6a736f8cd8f2375558430b4051b57d4aec0b34c7545f0",
+      "role": "host",
+      "phone": "+90 541 725 34 19",
+      "avatar": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=300&q=80",
+      "bio": "Fethiye ve Göcek bölgesinde butik taş ev ve deniz manzaralı yazlık mülk işletmecisiyim.",
+      "city": "Muğla",
+      "preferences_json": "{\"currency\":\"TRY\",\"language\":\"tr-TR\",\"emailNotifications\":true,\"smsNotifications\":true,\"marketingNotifications\":false,\"darkMode\":false}",
+      "status": "active",
+      "reset_code": null,
+      "created_at": "2026-06-14T11:15:00Z",
+      "status_reason": ""
+    },
+    {
+      "id": 9,
+      "name": "Selin Öztürk",
+      "email": "selin.ozturk@staynova.com",
+      "password_hash": "scrypt$d3053eb6479f0294e8bb4440187ca77b$6fcb1746242cb329b9e59d0549e5e57f5974e4235cbca2d1d638b39a7e67ae0669f4fa32a8055e5fbe9acdf20780aa14216e6a73ed2d92cc5d1b25b000b00532",
+      "role": "guest",
+      "phone": "+90 536 482 11 04",
+      "avatar": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=300&q=80",
+      "bio": "İç mimar ve gastronomi gezgini. Tarihi dokusu korunmuş butik konaklamaları tercih ediyorum.",
+      "city": "Ankara",
+      "preferences_json": "{\"currency\":\"TRY\",\"language\":\"tr-TR\",\"emailNotifications\":true,\"smsNotifications\":true,\"marketingNotifications\":false,\"darkMode\":false}",
+      "status": "active",
+      "reset_code": null,
+      "created_at": "2026-07-05T14:45:00Z",
+      "status_reason": ""
+    },
+    {
+      "id": 10,
+      "name": "Emre Yıldız",
+      "email": "emre.yildiz@staynova.com",
+      "password_hash": "scrypt$06991792c4ab2194a2368f4cdb14c6e7$a63081319af24b1b2a7103bbf1aeb8d510205bcc007581469f0d25467600ae2cc61d83a716dfa28eb3035b8496a3567821050b27100a9f1e253664acf523cd55",
+      "role": "host",
+      "phone": "+90 538 910 56 72",
+      "avatar": "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=300&q=80",
+      "bio": "Kapadokya Ürgüp ve Avanos bölgesinde teraslı mağara süitleri ve butik otel odaları yönetiyorum.",
+      "city": "Nevşehir",
+      "preferences_json": "{\"currency\":\"TRY\",\"language\":\"tr-TR\",\"emailNotifications\":true,\"smsNotifications\":true,\"marketingNotifications\":false,\"darkMode\":false}",
+      "status": "active",
+      "reset_code": null,
+      "created_at": "2026-07-19T08:20:00Z",
+      "status_reason": ""
+    },
+    {
+      "id": 11,
+      "name": "Ayşe Karahan",
+      "email": "ayse.karahan@staynova.com",
+      "password_hash": "scrypt$a0d6a435e930765a450ae3c3a1166e26$ea22f5cfb3d345e80050e52b63ad62450b4758e75915b56f39f5c9d0cc54672d1a01630502dd70d3c52de623023a77d2fa163c016120fb173f58c80ef7c640c8",
+      "role": "guest",
+      "phone": "+90 545 309 47 65",
+      "avatar": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=300&q=80",
+      "bio": "Akademisyen ve aile tatili planlayıcısı. Geniş bahçeli ve çocuk dostu evleri tercih ediyorum.",
+      "city": "Antalya",
+      "preferences_json": "{\"currency\":\"TRY\",\"language\":\"tr-TR\",\"emailNotifications\":true,\"smsNotifications\":true,\"marketingNotifications\":false,\"darkMode\":false}",
+      "status": "active",
+      "reset_code": null,
+      "created_at": "2026-08-11T16:10:00Z",
+      "status_reason": ""
+    },
+    {
+      "id": 12,
+      "name": "Kaan Polat",
+      "email": "kaan.polat@staynova.com",
+      "password_hash": "scrypt$a169272aa33672885f9affb4f6a1f7f6$6f7500368cf6622195179795bb9d86a94ddfe5337366318f516708e02bb08866c8ceba4d9a357b7c152754a6eaf606fa982fb0393f716a9b19a3ee988f2ffd92",
+      "role": "guest",
+      "phone": "+90 539 218 93 40",
+      "avatar": "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=300&q=80",
+      "bio": "Ürün tasarımcısı ve uzaktan çalışan gezgin. Şehir içi modern loft dairelerde konaklamayı seviyorum.",
+      "city": "İstanbul",
+      "preferences_json": "{\"currency\":\"TRY\",\"language\":\"tr-TR\",\"emailNotifications\":true,\"smsNotifications\":true,\"marketingNotifications\":false,\"darkMode\":false}",
+      "status": "active",
+      "reset_code": null,
+      "created_at": "2026-09-03T12:00:00Z",
+      "status_reason": ""
+    },
+    {
+      "id": 13,
+      "name": "Derya Aksoy",
+      "email": "derya.aksoy@staynova.com",
+      "password_hash": "scrypt$887405d63d49fb7d810c0c48e3dfbed8$87c9702bc009f3e66a4f06f060f5e9630beb2119c3dd0e82169a7fe9bc4736b7374d1aa29577923f2ca7726c7ffe6fc0767dfa36f9db21d0e2d111c88e3cc384",
+      "role": "host",
+      "phone": "+90 542 867 15 29",
+      "avatar": "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=300&q=80",
+      "bio": "Doğu Karadeniz yaylalarında ahşap dağ evleri ve şömineli bungalov işletmecisiyim.",
+      "city": "Rize",
+      "preferences_json": "{\"currency\":\"TRY\",\"language\":\"tr-TR\",\"emailNotifications\":true,\"smsNotifications\":true,\"marketingNotifications\":false,\"darkMode\":false}",
+      "status": "active",
+      "reset_code": null,
+      "created_at": "2026-09-21T10:05:00Z",
+      "status_reason": ""
     }
   ],
   "listings": [
@@ -125,7 +237,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı - Süper Ev Sahibi Mülkü",
-      "created_at": "2026-01-20T12:00:00Z"
+      "created_at": "2026-01-20T12:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 2,
@@ -154,7 +268,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-02-01T15:30:00Z"
+      "created_at": "2026-02-01T15:30:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 3,
@@ -183,7 +299,9 @@
       "cancellation_policy": "orta",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-03-10T10:00:00Z"
+      "created_at": "2026-03-10T10:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 4,
@@ -212,7 +330,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-03-22T14:15:00Z"
+      "created_at": "2026-03-22T14:15:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 5,
@@ -241,7 +361,9 @@
       "cancellation_policy": "kati",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-04-02T09:45:00Z"
+      "created_at": "2026-04-02T09:45:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 6,
@@ -270,7 +392,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-04-18T11:20:00Z"
+      "created_at": "2026-04-18T11:20:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 7,
@@ -299,7 +423,9 @@
       "cancellation_policy": "orta",
       "status": "pending_approval",
       "moderation_note": "Yeni eklendi, admin moderasyon onayı bekliyor.",
-      "created_at": "2026-10-28T17:00:00Z"
+      "created_at": "2026-10-28T17:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 8,
@@ -328,7 +454,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-04-01T10:00:00Z"
+      "created_at": "2026-04-01T10:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 9,
@@ -357,7 +485,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-04-05T11:00:00Z"
+      "created_at": "2026-04-05T11:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 10,
@@ -386,7 +516,9 @@
       "cancellation_policy": "kati",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-04-10T12:00:00Z"
+      "created_at": "2026-04-10T12:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 11,
@@ -415,7 +547,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-04-12T14:00:00Z"
+      "created_at": "2026-04-12T14:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 12,
@@ -444,7 +578,9 @@
       "cancellation_policy": "kati",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-04-15T16:00:00Z"
+      "created_at": "2026-04-15T16:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 13,
@@ -473,7 +609,9 @@
       "cancellation_policy": "orta",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-04-18T15:00:00Z"
+      "created_at": "2026-04-18T15:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 14,
@@ -502,7 +640,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-04-20T10:00:00Z"
+      "created_at": "2026-04-20T10:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 15,
@@ -531,7 +671,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-04-22T13:00:00Z"
+      "created_at": "2026-04-22T13:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 16,
@@ -560,7 +702,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-04-24T10:00:00Z"
+      "created_at": "2026-04-24T10:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 17,
@@ -589,7 +733,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-04-25T11:00:00Z"
+      "created_at": "2026-04-25T11:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 18,
@@ -618,7 +764,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-04-26T12:00:00Z"
+      "created_at": "2026-04-26T12:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 19,
@@ -647,7 +795,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-04-27T14:00:00Z"
+      "created_at": "2026-04-27T14:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 20,
@@ -676,7 +826,9 @@
       "cancellation_policy": "kati",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-04-28T15:00:00Z"
+      "created_at": "2026-04-28T15:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 21,
@@ -705,7 +857,9 @@
       "cancellation_policy": "kati",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-04-29T16:00:00Z"
+      "created_at": "2026-04-29T16:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 22,
@@ -734,7 +888,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-04-30T10:00:00Z"
+      "created_at": "2026-04-30T10:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 23,
@@ -763,7 +919,9 @@
       "cancellation_policy": "kati",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-05-01T11:00:00Z"
+      "created_at": "2026-05-01T11:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 24,
@@ -792,7 +950,9 @@
       "cancellation_policy": "orta",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-05-02T12:00:00Z"
+      "created_at": "2026-05-02T12:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 25,
@@ -821,7 +981,9 @@
       "cancellation_policy": "kati",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-05-03T14:00:00Z"
+      "created_at": "2026-05-03T14:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 26,
@@ -850,7 +1012,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-05-04T15:00:00Z"
+      "created_at": "2026-05-04T15:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 27,
@@ -879,7 +1043,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-05-05T16:00:00Z"
+      "created_at": "2026-05-05T16:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 28,
@@ -908,7 +1074,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-05-06T10:00:00Z"
+      "created_at": "2026-05-06T10:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 29,
@@ -937,7 +1105,9 @@
       "cancellation_policy": "orta",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-05-07T11:00:00Z"
+      "created_at": "2026-05-07T11:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 30,
@@ -966,7 +1136,9 @@
       "cancellation_policy": "kati",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-05-08T12:00:00Z"
+      "created_at": "2026-05-08T12:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 31,
@@ -995,7 +1167,9 @@
       "cancellation_policy": "orta",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-05-09T14:00:00Z"
+      "created_at": "2026-05-09T14:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 32,
@@ -1024,7 +1198,9 @@
       "cancellation_policy": "kati",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-05-10T15:00:00Z"
+      "created_at": "2026-05-10T15:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 33,
@@ -1053,7 +1229,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-05-11T16:00:00Z"
+      "created_at": "2026-05-11T16:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 34,
@@ -1082,7 +1260,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-05-12T10:00:00Z"
+      "created_at": "2026-05-12T10:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 35,
@@ -1111,7 +1291,9 @@
       "cancellation_policy": "kati",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-05-13T11:00:00Z"
+      "created_at": "2026-05-13T11:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 36,
@@ -1140,7 +1322,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-05-14T12:00:00Z"
+      "created_at": "2026-05-14T12:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 37,
@@ -1169,7 +1353,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-05-15T14:00:00Z"
+      "created_at": "2026-05-15T14:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 38,
@@ -1198,7 +1384,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-05-16T15:00:00Z"
+      "created_at": "2026-05-16T15:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 39,
@@ -1227,7 +1415,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-05-17T16:00:00Z"
+      "created_at": "2026-05-17T16:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 40,
@@ -1256,7 +1446,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-05-18T10:00:00Z"
+      "created_at": "2026-05-18T10:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 41,
@@ -1285,7 +1477,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-05-19T11:00:00Z"
+      "created_at": "2026-05-19T11:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 42,
@@ -1314,7 +1508,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-05-20T12:00:00Z"
+      "created_at": "2026-05-20T12:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 43,
@@ -1343,7 +1539,9 @@
       "cancellation_policy": "kati",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-05-21T14:00:00Z"
+      "created_at": "2026-05-21T14:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 44,
@@ -1372,7 +1570,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-05-22T15:00:00Z"
+      "created_at": "2026-05-22T15:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 45,
@@ -1401,7 +1601,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-05-23T16:00:00Z"
+      "created_at": "2026-05-23T16:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 46,
@@ -1430,7 +1632,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-05-24T10:00:00Z"
+      "created_at": "2026-05-24T10:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 47,
@@ -1459,7 +1663,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-05-25T11:00:00Z"
+      "created_at": "2026-05-25T11:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 48,
@@ -1488,7 +1694,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-05-26T12:00:00Z"
+      "created_at": "2026-05-26T12:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 49,
@@ -1517,7 +1725,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-05-27T14:00:00Z"
+      "created_at": "2026-05-27T14:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 50,
@@ -1546,7 +1756,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-05-28T15:00:00Z"
+      "created_at": "2026-05-28T15:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 51,
@@ -1575,7 +1787,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-05-29T16:00:00Z"
+      "created_at": "2026-05-29T16:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 52,
@@ -1604,7 +1818,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-05-30T10:00:00Z"
+      "created_at": "2026-05-30T10:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 53,
@@ -1633,7 +1849,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-05-31T11:00:00Z"
+      "created_at": "2026-05-31T11:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 54,
@@ -1662,7 +1880,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-06-01T12:00:00Z"
+      "created_at": "2026-06-01T12:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 55,
@@ -1691,7 +1911,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-06-02T14:00:00Z"
+      "created_at": "2026-06-02T14:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 56,
@@ -1720,7 +1942,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-06-03T15:00:00Z"
+      "created_at": "2026-06-03T15:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 57,
@@ -1749,7 +1973,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-06-04T16:00:00Z"
+      "created_at": "2026-06-04T16:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     },
     {
       "id": 58,
@@ -1778,7 +2004,9 @@
       "cancellation_policy": "esnek",
       "status": "active",
       "moderation_note": "Onaylandı",
-      "created_at": "2026-06-05T10:00:00Z"
+      "created_at": "2026-06-05T10:00:00Z",
+      "warning_count": 0,
+      "warning_history_json": "[]"
     }
   ],
   "reservations": [
@@ -1921,7 +2149,10 @@
       "card_brand": "Mastercard",
       "installments": 3,
       "payment_status": "paid",
-      "created_at": "2026-09-02T14:23:00Z"
+      "created_at": "2026-09-02T14:23:00Z",
+      "iyzico_payment_id": "",
+      "iyzico_transaction_id": "",
+      "payment_provider": "staynova"
     },
     {
       "id": 2,
@@ -1940,7 +2171,10 @@
       "card_brand": "Mastercard",
       "installments": 1,
       "payment_status": "paid",
-      "created_at": "2026-10-01T11:11:00Z"
+      "created_at": "2026-10-01T11:11:00Z",
+      "iyzico_payment_id": "",
+      "iyzico_transaction_id": "",
+      "payment_provider": "staynova"
     },
     {
       "id": 3,
@@ -1959,7 +2193,10 @@
       "card_brand": "Visa",
       "installments": 1,
       "payment_status": "paid",
-      "created_at": "2026-10-25T16:46:00Z"
+      "created_at": "2026-10-25T16:46:00Z",
+      "iyzico_payment_id": "",
+      "iyzico_transaction_id": "",
+      "payment_provider": "staynova"
     },
     {
       "id": 4,
@@ -1978,7 +2215,10 @@
       "card_brand": "Visa",
       "installments": 6,
       "payment_status": "paid",
-      "created_at": "2026-10-30T19:21:00Z"
+      "created_at": "2026-10-30T19:21:00Z",
+      "iyzico_payment_id": "",
+      "iyzico_transaction_id": "",
+      "payment_provider": "staynova"
     },
     {
       "id": 5,
@@ -1997,7 +2237,10 @@
       "card_brand": "Visa",
       "installments": 1,
       "payment_status": "refunded",
-      "created_at": "2026-09-28T09:16:00Z"
+      "created_at": "2026-09-28T09:16:00Z",
+      "iyzico_payment_id": "",
+      "iyzico_transaction_id": "",
+      "payment_provider": "staynova"
     }
   ],
   "reviews": [
@@ -2014,7 +2257,11 @@
       "host_reply": "Elif Hanım bu içten değerlendirmeniz bizi çok mutlu etti, Kaş'ta kapımız size her zaman açık!",
       "status": "approved",
       "report_reason": "",
-      "created_at": "2026-11-28T11:20:00Z"
+      "created_at": "2026-11-28T11:20:00Z",
+      "accuracy_rating": 5,
+      "checkin_rating": 5,
+      "value_rating": 5,
+      "safety_rating": 5
     },
     {
       "id": 2,
@@ -2029,7 +2276,11 @@
       "host_reply": "Güzel sözleriniz için çok teşekkürler Mert Bey, Kapadokya'nın büyülü sabahlarında sizi tekrar ağırlamak isteriz!",
       "status": "approved",
       "report_reason": "",
-      "created_at": "2026-12-01T09:45:00Z"
+      "created_at": "2026-12-01T09:45:00Z",
+      "accuracy_rating": 5,
+      "checkin_rating": 5,
+      "value_rating": 5,
+      "safety_rating": 5
     },
     {
       "id": 3,
@@ -2044,7 +2295,11 @@
       "host_reply": "Mert Bey misafirliğiniz ve nazik yorumunuz için teşekkür ederiz, İstanbul'a yolunuz düştüğünde yine bekleriz!",
       "status": "approved",
       "report_reason": "",
-      "created_at": "2026-12-04T17:30:00Z"
+      "created_at": "2026-12-04T17:30:00Z",
+      "accuracy_rating": 5,
+      "checkin_rating": 5,
+      "value_rating": 5,
+      "safety_rating": 5
     },
     {
       "id": 4,
@@ -2059,7 +2314,11 @@
       "host_reply": "Güzel yorumunuz için çok teşekkür ederiz Mert Bey, dört mevsim doğayla buluşmak için tekrar bekleriz!",
       "status": "approved",
       "report_reason": "",
-      "created_at": "2026-12-07T14:15:00Z"
+      "created_at": "2026-12-07T14:15:00Z",
+      "accuracy_rating": 5,
+      "checkin_rating": 5,
+      "value_rating": 5,
+      "safety_rating": 5
     },
     {
       "id": 5,
@@ -2074,7 +2333,11 @@
       "host_reply": "Bodrum'daki konaklamanızdan memnun kalmanıza çok sevindik Elif Hanım, yaz sezonunda yeniden görüşmek üzere!",
       "status": "approved",
       "report_reason": "",
-      "created_at": "2026-12-10T19:05:00Z"
+      "created_at": "2026-12-10T19:05:00Z",
+      "accuracy_rating": 5,
+      "checkin_rating": 5,
+      "value_rating": 5,
+      "safety_rating": 5
     },
     {
       "id": 6,
@@ -2089,7 +2352,11 @@
       "host_reply": "Paris dairemizi beğendiğiniz için çok teşekkürler Mert Bey!",
       "status": "approved",
       "report_reason": "",
-      "created_at": "2026-12-12T10:40:00Z"
+      "created_at": "2026-12-12T10:40:00Z",
+      "accuracy_rating": 5,
+      "checkin_rating": 5,
+      "value_rating": 5,
+      "safety_rating": 5
     },
     {
       "id": 7,
@@ -2104,7 +2371,11 @@
       "host_reply": "",
       "status": "flagged",
       "report_reason": "İstenmeyen reklam / spam bağlantısı bildirimi (Ev Sahibi tarafından raporlandı)",
-      "created_at": "2026-12-13T22:10:00Z"
+      "created_at": "2026-12-13T22:10:00Z",
+      "accuracy_rating": 2,
+      "checkin_rating": 2,
+      "value_rating": 1,
+      "safety_rating": 2
     }
   ],
   "messages": [

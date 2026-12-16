@@ -7,8 +7,9 @@ const paymentRepository = {
       INSERT INTO payments (
         transaction_code, invoice_no, reservation_id, guest_id, host_id,
         amount, refunded_amount, host_payout, platform_commission, tax_amount,
-        card_holder, card_masked, card_brand, installments, payment_status, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, 'paid', ?)
+        card_holder, card_masked, card_brand, installments, payment_status,
+        iyzico_payment_id, iyzico_transaction_id, payment_provider, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, 'paid', ?, ?, ?, ?)
     `).run(
       data.transactionCode,
       data.invoiceNo,
@@ -23,6 +24,9 @@ const paymentRepository = {
       data.cardMasked,
       data.cardBrand,
       data.installments,
+      data.iyzicoPaymentId || '',
+      data.iyzicoTransactionId || '',
+      data.paymentProvider || 'staynova',
       data.createdAt
     );
   },

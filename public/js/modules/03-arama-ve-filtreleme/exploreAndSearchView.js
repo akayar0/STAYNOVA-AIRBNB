@@ -11,6 +11,82 @@ Object.assign(app, {
   openSearchPopover: null, // 'location' | 'guests' | 'sort' | 'dates' | null
   datePickerActiveField: 'checkIn', // 'checkIn' | 'checkOut'
   datePickerViewingDate: null,
+  explorePage: 1,
+  explorePageSize: 16,
+
+  setExplorePage(pageNum) {
+    const total = (this.state.listings || []).length;
+    const totalPages = Math.max(1, Math.ceil(total / (this.explorePageSize || 16)));
+    const target = Math.min(Math.max(1, Number(pageNum) || 1), totalPages);
+    if (target === this.explorePage) return;
+    this.explorePage = target;
+    this.openSearchPopover = null;
+    this.renderAll();
+    setTimeout(() => {
+      const anchor = document.getElementById('exploreResultsAnchor');
+      if (anchor) {
+        const y = Math.max(0, anchor.getBoundingClientRect().top + window.scrollY - 88);
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }, 20);
+  },
+
+  renderExplorePaginationHtml(currentPage, totalPages, startIdx, endIdx, totalItems) {
+    if (totalPages <= 1) return '';
+    const pages = [];
+    if (totalPages <= 7) {
+      for (let i = 1; i <= totalPages; i++) pages.push(i);
+    } else {
+      pages.push(1);
+      if (currentPage > 3) pages.push('...');
+      const from = Math.max(2, currentPage - 1);
+      const to = Math.min(totalPages - 1, currentPage + 1);
+      for (let i = from; i <= to; i++) pages.push(i);
+      if (currentPage < totalPages - 2) pages.push('...');
+      pages.push(totalPages);
+    }
+
+    return `
+      <nav class="explore-pagination-wrap" aria-label="İlan Sayfalama">
+        <div class="explore-pagination-info">
+          <strong>${startIdx + 1}–${endIdx}</strong> arası gösteriliyor · Toplam <strong>${totalItems}</strong> konaklama (Sayfa <strong>${currentPage}</strong> / ${totalPages})
+        </div>
+        <div class="explore-pagination-controls">
+          <button type="button"
+                  class="pagination-btn pagination-nav-btn"
+                  ${currentPage <= 1 ? 'disabled' : ''}
+                  onclick="app.setExplorePage(${currentPage - 1})"
+                  aria-label="Önceki Sayfa"
+                  title="Önceki Sayfa">
+            <span>‹</span>
+            <span class="pagination-nav-text">Önceki</span>
+          </button>
+
+          <div class="pagination-pages-group">
+            ${pages.map(p => p === '...'
+              ? `<span class="pagination-ellipsis">…</span>`
+              : `<button type="button"
+                         class="pagination-btn ${p === currentPage ? 'active' : ''}"
+                         onclick="app.setExplorePage(${p})"
+                         aria-current="${p === currentPage ? 'page' : 'false'}">${p}</button>`
+            ).join('')}
+          </div>
+
+          <button type="button"
+                  class="pagination-btn pagination-nav-btn"
+                  ${currentPage >= totalPages ? 'disabled' : ''}
+                  onclick="app.setExplorePage(${currentPage + 1})"
+                  aria-label="Sonraki Sayfa"
+                  title="Sonraki Sayfa">
+            <span class="pagination-nav-text">Sonraki</span>
+            <span>›</span>
+          </button>
+        </div>
+      </nav>
+    `;
+  },
 
   togglePopover(name, event) {
     if (event) event.stopPropagation();
@@ -335,6 +411,7 @@ Object.assign(app, {
   async selectSortOption(sortKey, event) {
     if (event) event.stopPropagation();
     this.state.filters.sortBy = sortKey;
+    this.explorePage = 1;
     this.openSearchPopover = null;
     await this.loadListings();
     this.renderAll();
@@ -629,6 +706,15 @@ Object.assign(app, {
     const activeFilterCount = (f.amenities ? f.amenities.length : 0) + (f.maxPrice < 15000 ? 1 : 0);
     const totalGuests = Number(f.adults || 2) + Number(f.children || 0);
 
+    const allListings = this.state.listings || [];
+    const pageSize = this.explorePageSize || 16;
+    const totalPages = Math.max(1, Math.ceil(allListings.length / pageSize));
+    const currentPage = Math.min(Math.max(1, this.explorePage || 1), totalPages);
+    this.explorePage = currentPage;
+    const startIdx = (currentPage - 1) * pageSize;
+    const endIdx = Math.min(startIdx + pageSize, allListings.length);
+    const pagedListings = allListings.slice(startIdx, endIdx);
+
     return `
       <section class="search-hero" onclick="app.closeAllPopovers()">
         <div class="search-hero-header" style="margin-bottom:18px;">
@@ -761,7 +847,7 @@ Object.assign(app, {
       </section>
 
       <!-- SADELEŞTİRİLMİŞ KATEGORİ & FİLTRE ÇUBUĞU -->
-      <section class="filters-toolbar" onclick="app.closeAllPopovers()" style="padding:14px 18px;margin-bottom:20px;">
+      <section id="exploreResultsAnchor" class="filters-toolbar" onclick="app.closeAllPopovers()" style="padding:14px 18px;margin-bottom:20px;">
         <!-- ÜST SATIR: KATEGORİ SEKMELERİ (EMOJİSİZ SADE GÖRÜNÜM) -->
         <div class="category-pills" style="padding-bottom:12px;border-bottom:1px solid var(--slate-200);margin-bottom:12px;">
           ${Object.entries(PROPERTY_TYPE_META).map(([key, meta]) => `
@@ -863,7 +949,7 @@ Object.assign(app, {
 
       ${f.showMap ? this.renderGeographicMapSection() : ''}
 
-      ${this.state.listings.length === 0 ? `
+      ${allListings.length === 0 ? `
         <div class="panel-card" style="text-align:center;padding:48px 24px;">
           <div style="font-size:2.4rem;margin-bottom:10px;">🔍</div>
           <h3>Uygun konaklama bulunamadı</h3>
@@ -872,31 +958,266 @@ Object.assign(app, {
         </div>
       ` : `
         <div class="listings-grid" onclick="app.closeAllPopovers()">
-          ${this.state.listings.map(l => this.renderListingCard(l)).join('')}
+          ${pagedListings.map(l => this.renderListingCard(l)).join('')}
         </div>
+        ${this.renderExplorePaginationHtml(currentPage, totalPages, startIdx, endIdx, allListings.length)}
       `}
     `;
   },
 
-  renderGeographicMapSection() {
-    return `
-      <div class="panel-card" style="margin-bottom:24px;background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);color:#fff;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-          <h3 style="font-size:1rem;margin:0;">🗺️ Konum Haritası (${this.state.listings.length} Konaklama)</h3>
-          <button class="btn btn-outline btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.2);background:transparent;" onclick="app.toggleMapView()">Kapat ✕</button>
+  _leafletMap: null,
+  _leafletTileLayer: null,
+  _worldMapRegion: 'world',
+
+  resolveListingCoords(l) {
+    const cityCoords = {
+      // Türkiye'nin 81 İli ve Popüler İlçeleri
+      'adana': [37.0, 35.3213], 'adıyaman': [37.7648, 38.2786], 'afyonkarahisar': [38.7507, 30.5567],
+      'ağrı': [39.7191, 43.0503], 'aksaray': [38.3687, 34.037], 'amasya': [40.6499, 35.8353],
+      'ankara': [39.9334, 32.8597], 'antalya': [36.8969, 30.7133], 'ardahan': [41.1105, 42.7022],
+      'artvin': [41.1828, 41.8183], 'aydın': [37.856, 27.8416], 'balıkesir': [39.6484, 27.8826],
+      'bartın': [41.6344, 32.3375], 'batman': [37.8812, 41.1351], 'bayburt': [40.2552, 40.2249],
+      'bilecik': [40.1451, 29.9799], 'bingöl': [38.8855, 40.4966], 'bitlis': [38.4006, 42.1095],
+      'bolu': [40.735, 31.6061], 'burdur': [37.7205, 30.2908], 'bursa': [40.1885, 29.061],
+      'çanakkale': [40.1553, 26.4142], 'çankırı': [40.6013, 33.6134], 'çorum': [40.5506, 34.9556],
+      'denizli': [37.7765, 29.0864], 'diyarbakır': [37.9144, 40.2306], 'düzce': [40.8438, 31.1565],
+      'edirne': [41.6771, 26.5557], 'elazığ': [38.681, 39.2264], 'erzincan': [39.75, 39.5],
+      'erzurum': [39.9043, 41.2679], 'eskişehir': [39.7767, 30.5206], 'gaziantep': [37.0662, 37.3833],
+      'giresun': [40.9128, 38.3895], 'gümüşhane': [40.4603, 39.4814], 'hakkari': [37.5833, 43.7333],
+      'hatay': [36.2023, 36.1613], 'ığdır': [39.9167, 44.0333], 'ısparta': [37.7648, 30.5566],
+      'istanbul': [41.0082, 28.9784], 'izmir': [38.4237, 27.1428], 'kahramanmaraş': [37.5858, 36.9371],
+      'karabük': [41.2061, 32.6204], 'karaman': [37.1759, 33.2287], 'kars': [40.6013, 43.0975],
+      'kastamonu': [41.3887, 33.7827], 'kayseri': [38.7312, 35.4787], 'kırıkkale': [39.8468, 33.5153],
+      'kırklareli': [41.7333, 27.2167], 'kırşehir': [39.1425, 34.1709], 'kilis': [36.7184, 37.1212],
+      'kocaeli': [40.8533, 29.8815], 'konya': [37.8746, 32.4932], 'kütahya': [39.4167, 29.9833],
+      'malatya': [38.3552, 38.3095], 'manisa': [38.6191, 27.4289], 'mardin': [37.3212, 40.7245],
+      'mersin': [36.8121, 34.6415], 'muğla': [37.2153, 28.3636], 'muş': [38.7432, 41.5064],
+      'nevşehir': [38.6244, 34.7239], 'niğde': [37.9667, 34.6833], 'ordu': [40.9839, 37.8764],
+      'osmaniye': [37.0742, 36.2478], 'rize': [41.0201, 40.5234], 'sakarya': [40.7569, 30.3781],
+      'samsun': [41.2867, 36.33], 'siirt': [37.9333, 41.95], 'sinop': [42.0231, 35.1531],
+      'sivas': [39.7477, 37.0179], 'şanlıurfa': [37.1674, 38.7955], 'şırnak': [37.5164, 42.4611],
+      'tekirdağ': [40.9833, 27.5167], 'tokat': [40.3167, 36.55], 'trabzon': [41.0015, 39.7178],
+      'tunceli': [39.1079, 39.5401], 'uşak': [38.6823, 29.4082], 'van': [38.4891, 43.4089],
+      'yalova': [40.65, 29.2667], 'yozgat': [39.8181, 34.8147], 'zonguldak': [41.4564, 31.7987],
+      // Popüler İlçeler
+      'kaş': [36.2018, 29.6377], 'bodrum': [37.0344, 27.4305], 'fethiye': [36.6592, 29.1263],
+      'marmaris': [36.855, 28.2742], 'çeşme': [38.3236, 26.3033], 'alaçatı': [38.2851, 26.3765],
+      'göreme': [38.6431, 34.8289], 'sapanca': [40.6914, 30.2667], 'beyoğlu': [41.0369, 28.9775],
+      'çamlıhemşin': [41.0458, 41.0056], 'midyat': [37.419, 41.34], 'uzungöl': [40.6194, 40.2953],
+      'bozcaada': [39.8355, 26.07], 'ayvalık': [39.3193, 26.6939], 'kuşadası': [37.8579, 27.261],
+      'alanya': [36.5444, 31.9954], 'belek': [36.8628, 31.0556], 'side': [36.7674, 31.3889],
+      // Dünya Destinasyonları
+      'paris': [48.8566, 2.3522], 'nice': [43.7102, 7.262], 'cannes': [43.5528, 7.0174],
+      'roma': [41.9028, 12.4964], 'venedik': [45.4408, 12.3155], 'floransa': [43.7696, 11.2558],
+      'milano': [45.4642, 9.19], 'como': [45.8081, 9.0852], 'amalfi': [40.634, 14.6027],
+      'barselona': [41.3874, 2.1686], 'barcelona': [41.3874, 2.1686], 'madrid': [40.4168, -3.7038],
+      'ibiza': [38.9067, 1.4206], 'mayorka': [39.6953, 3.0176], 'santorini': [36.3932, 25.4615],
+      'atina': [37.9838, 23.7275], 'mikonos': [37.4467, 25.3289], 'londra': [51.5072, -0.1276],
+      'edinburgh': [55.9533, -3.1883], 'new york': [40.7128, -74.006], 'miami': [25.7617, -80.1918],
+      'los angeles': [34.0522, -118.2437], 'san francisco': [37.7749, -122.4194],
+      'tokyo': [35.6762, 139.6503], 'kyoto': [35.0116, 135.7681], 'osaka': [34.6937, 135.5023],
+      'dubai': [25.2048, 55.2708], 'abu dabi': [24.4539, 54.3773], 'amsterdam': [52.3676, 4.9041],
+      'zürih': [47.3769, 8.5417], 'zermatt': [46.0207, 7.7491], 'lizbon': [38.7223, -9.1393],
+      'viyana': [48.2082, 16.3738], 'berlin': [52.52, 13.405], 'münih': [48.1351, 11.582],
+      'prag': [50.0755, 14.4378], 'bali': [-8.4095, 115.1889], 'phuket': [7.8804, 98.3923],
+      'bangkok': [13.7563, 100.5018], 'seul': [37.5665, 126.978], 'singapur': [1.3521, 103.8198],
+      'sidney': [-33.8688, 151.2093], 'maldivler': [3.2028, 73.2207]
+    };
+
+    const cityKey = trLower(l.city || '');
+    const distKey = trLower(l.district || '');
+    const latNum = Number(l.lat);
+    const lngNum = Number(l.lng);
+    const isDefaultAntalyaPlaceholder =
+      !isFinite(latNum) || !isFinite(lngNum) ||
+      (Math.abs(latNum - 36.8) < 0.09 && Math.abs(lngNum - 30.7) < 0.09 && cityKey !== 'antalya');
+
+    if (!isDefaultAntalyaPlaceholder && latNum !== 0 && lngNum !== 0) {
+      return [latNum, lngNum];
+    }
+    if (distKey && cityCoords[distKey]) return cityCoords[distKey];
+    if (cityKey && cityCoords[cityKey]) return cityCoords[cityKey];
+    for (const [k, coords] of Object.entries(cityCoords)) {
+      if ((cityKey && cityKey.includes(k)) || (distKey && distKey.includes(k))) {
+        return coords;
+      }
+    }
+    return [39.0, 35.0];
+  },
+
+  destroyInteractiveWorldMap() {
+    if (this._leafletMap) {
+      try {
+        this._leafletMap.remove();
+      } catch (_) {}
+      this._leafletMap = null;
+      this._leafletTileLayer = null;
+    }
+  },
+
+  getWorldMapTileUrl() {
+    return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
+  },
+
+  updateWorldMapTheme() {
+    if (!this._leafletMap || typeof L === 'undefined') return;
+    if (this._leafletTileLayer) return;
+    this._leafletTileLayer = L.tileLayer(this.getWorldMapTileUrl(), {
+      attribution: 'Tiles &copy; Esri &mdash; World Street Map',
+      maxZoom: 18
+    }).addTo(this._leafletMap);
+  },
+
+  flyToWorldMapRegion(region) {
+    this._worldMapRegion = region;
+    document.querySelectorAll('.world-map-region-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.region === region);
+    });
+    if (!this._leafletMap) return;
+    const targets = {
+      world: { center: [28, 18], zoom: 2 },
+      turkey: { center: [39.0, 35.2], zoom: 6 },
+      europe: { center: [46.5, 10.5], zoom: 4 },
+      america: { center: [36.5, -95.0], zoom: 4 },
+      asia: { center: [24.0, 92.0], zoom: 3 }
+    };
+    const t = targets[region] || targets.world;
+    this._leafletMap.flyTo(t.center, t.zoom, { duration: 0.75 });
+  },
+
+  initInteractiveWorldMap() {
+    const container = document.getElementById('staynovaWorldMap');
+    if (!container) return;
+
+    this.destroyInteractiveWorldMap();
+
+    if (typeof L === 'undefined') {
+      container.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:center;height:100%;padding:24px;text-align:center;color:var(--slate-500);font-size:0.9rem;">
+          Harita kütüphanesi yüklenemedi. Lütfen internet bağlantınızı kontrol edip sayfayı yenileyin.
         </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;">
-          ${this.state.listings.map(l => `
-            <div onclick="app.navigate('listing-detail', ${l.id})" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:10px;cursor:pointer;display:flex;gap:10px;align-items:center;">
-              <img src="${this.escapeHtml(l.coverPhoto)}" style="width:52px;height:52px;border-radius:10px;object-fit:cover;" />
-              <div style="overflow:hidden;">
-                <div style="font-size:0.74rem;color:#fda4af;font-weight:600;">📍 ${this.escapeHtml(l.district)}, ${this.escapeHtml(l.city)}</div>
-                <div style="font-size:0.84rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${this.escapeHtml(l.title)}</div>
-                <div style="font-size:0.8rem;color:#6ee7b7;font-weight:700;">${this.formatPrice(l.basePrice)} / gece</div>
-              </div>
+      `;
+      return;
+    }
+
+    const map = L.map(container, {
+      center: [34, 24],
+      zoom: 3,
+      minZoom: 2,
+      maxZoom: 18,
+      scrollWheelZoom: true,
+      worldCopyJump: true
+    });
+    this._leafletMap = map;
+    this.updateWorldMapTheme();
+
+    const listings = this.state.listings || [];
+    const coordCount = new Map();
+    const boundsPoints = [];
+
+    listings.forEach(l => {
+      const baseCoords = this.resolveListingCoords(l);
+      const bucketKey = `${baseCoords[0].toFixed(2)}_${baseCoords[1].toFixed(2)}`;
+      const dupIndex = coordCount.get(bucketKey) || 0;
+      coordCount.set(bucketKey, dupIndex + 1);
+
+      // Aynı koordinattaki birden fazla ilanı küçük spiral ile ayırarak her birini tıklanabilir yap
+      let lat = baseCoords[0];
+      let lng = baseCoords[1];
+      if (dupIndex > 0) {
+        const angle = dupIndex * 2.39996;
+        const radius = 0.018 * Math.sqrt(dupIndex);
+        lat += Math.cos(angle) * radius;
+        lng += Math.sin(angle) * radius;
+      }
+      boundsPoints.push([lat, lng]);
+
+      const discInfo = (this.getListingDiscountInfo ? this.getListingDiscountInfo(l) : null) || { hasDiscount: false };
+      const effectivePrice = discInfo.hasDiscount ? discInfo.discountPrice : l.basePrice;
+      const priceLabel = this.formatPrice(effectivePrice);
+
+      const icon = L.divIcon({
+        className: 'staynova-price-marker-wrap',
+        html: `<div class="map-price-pin ${discInfo.hasDiscount ? 'discounted' : ''}">${this.escapeHtml(priceLabel)}</div>`,
+        iconSize: null,
+        iconAnchor: [38, 16]
+      });
+
+      const popupHtml = `
+        <div class="map-popup-card">
+          <div class="map-popup-media" onclick="app.navigate('listing-detail', ${l.id})">
+            <img src="${this.escapeHtml(l.coverPhoto)}" alt="${this.escapeHtml(l.title)}" />
+            <span class="map-popup-cat">${this.escapeHtml(l.categoryLabel || 'Konaklama')}</span>
+            ${discInfo.hasDiscount ? `<span class="map-popup-disc">📉 İndirimli</span>` : ''}
+          </div>
+          <div class="map-popup-body">
+            <div class="map-popup-top">
+              <span class="map-popup-loc">📍 ${this.escapeHtml(l.district)}, ${this.escapeHtml(l.city)}</span>
+              <span class="map-popup-rate">★ ${l.rating > 0 ? l.rating.toFixed(1) : 'Yeni'}</span>
             </div>
-          `).join('')}
+            <div class="map-popup-title" onclick="app.navigate('listing-detail', ${l.id})">${this.escapeHtml(l.title)}</div>
+            <div class="map-popup-footer">
+              <div class="map-popup-price">
+                ${discInfo.hasDiscount ? `<span class="map-popup-old-price">${this.formatPrice(discInfo.basePrice)}</span>` : ''}
+                <strong>${this.escapeHtml(priceLabel)}</strong> <span>/ gece</span>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" style="padding:5px 12px;font-size:0.76rem;border-radius:999px;" onclick="app.navigate('listing-detail', ${l.id})">
+                İncele →
+              </button>
+            </div>
+          </div>
         </div>
+      `;
+
+      L.marker([lat, lng], { icon })
+        .addTo(map)
+        .bindPopup(popupHtml, {
+          maxWidth: 275,
+          minWidth: 245,
+          className: 'staynova-leaflet-popup'
+        });
+    });
+
+    const hasAppliedLoc = Boolean(this.state.appliedSearchBar && this.state.appliedSearchBar.location);
+    if (boundsPoints.length > 0 && (hasAppliedLoc || boundsPoints.length <= 12)) {
+      const bounds = L.latLngBounds(boundsPoints);
+      map.fitBounds(bounds, { padding: [46, 46], maxZoom: 11 });
+    } else {
+      map.setView([32, 22], 3);
+    }
+
+    setTimeout(() => {
+      if (this._leafletMap) this._leafletMap.invalidateSize();
+    }, 120);
+  },
+
+  renderGeographicMapSection() {
+    const activeReg = this._worldMapRegion || 'world';
+    return `
+      <div class="panel-card world-map-panel" onclick="event.stopPropagation()">
+        <div class="world-map-header">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h3 style="font-size:1.05rem;font-weight:800;margin:0;color:var(--slate-900);display:flex;align-items:center;gap:8px;">
+              <span>🌍</span>
+              <span>İnteraktif Dünya Haritası</span>
+              <span class="world-map-count-pill">${this.state.listings.length} Konaklama</span>
+            </h3>
+            <span style="font-size:0.78rem;color:var(--slate-500);">Fiyat pinlerine tıklayarak ilan detayını önizleyebilirsiniz</span>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div class="world-map-region-pills">
+              <button type="button" class="world-map-region-btn ${activeReg === 'world' ? 'active' : ''}" data-region="world" onclick="app.flyToWorldMapRegion('world')">🌍 Dünya</button>
+              <button type="button" class="world-map-region-btn ${activeReg === 'turkey' ? 'active' : ''}" data-region="turkey" onclick="app.flyToWorldMapRegion('turkey')">🇹🇷 Türkiye</button>
+              <button type="button" class="world-map-region-btn ${activeReg === 'europe' ? 'active' : ''}" data-region="europe" onclick="app.flyToWorldMapRegion('europe')">🇪🇺 Avrupa</button>
+              <button type="button" class="world-map-region-btn ${activeReg === 'america' ? 'active' : ''}" data-region="america" onclick="app.flyToWorldMapRegion('america')">🇺🇸 Amerika</button>
+              <button type="button" class="world-map-region-btn ${activeReg === 'asia' ? 'active' : ''}" data-region="asia" onclick="app.flyToWorldMapRegion('asia')">🌏 Asya</button>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" style="border-radius:999px;padding:6px 13px;" onclick="app.toggleMapView()">Kapat ✕</button>
+          </div>
+        </div>
+
+        <div id="staynovaWorldMap" class="world-map-canvas"></div>
       </div>
     `;
   },
@@ -967,6 +1288,7 @@ Object.assign(app, {
 
   async setPropertyTypeFilter(type) {
     this.state.filters.propertyType = type;
+    this.explorePage = 1;
     await this.loadListings();
     this.renderAll();
   },
@@ -976,6 +1298,7 @@ Object.assign(app, {
     const idx = arr.indexOf(key);
     if (idx >= 0) arr.splice(idx, 1);
     else arr.push(key);
+    this.explorePage = 1;
     this.openSearchPopover = 'filters';
     await this.loadListings();
     this.renderAll();
@@ -993,6 +1316,7 @@ Object.assign(app, {
 
   async updateMaxPriceSlider(val, inputEl) {
     this.state.filters.maxPrice = Number(val);
+    this.explorePage = 1;
     this.previewMaxPriceSlider(val, inputEl);
     this.openSearchPopover = 'filters';
     await this.loadListings();
@@ -1004,6 +1328,7 @@ Object.assign(app, {
     if (event) event.stopPropagation();
     this.state.filters.maxPrice = 15000;
     this.state.filters.amenities = [];
+    this.explorePage = 1;
     this.openSearchPopover = 'filters';
     await this.loadListings();
     this.renderAll();
@@ -1017,6 +1342,7 @@ Object.assign(app, {
 
   async applyFilters() {
     this.openSearchPopover = null;
+    this.explorePage = 1;
     const f = this.state.filters;
     this.state.appliedSearchBar = {
       location: (f.location || '').trim(),
@@ -1031,6 +1357,7 @@ Object.assign(app, {
 
   async resetFilters() {
     this.openSearchPopover = null;
+    this.explorePage = 1;
     this.state.filters = {
       location: '',
       checkIn: '',

@@ -40,6 +40,15 @@ const adminController = {
     const body = await parseBody(req);
     const result = adminService.moderateReviewByAdmin(reviewId, body);
     sendJson(res, result.status, result.data);
+  },
+
+  async enforceListingQuality(req, res, listingId) {
+    const authUser = getAuthUser(req);
+    if (!authUser || authUser.role !== 'admin') {
+      return sendJson(res, 403, { error: 'Yetkisiz erişim.' });
+    }
+    const result = adminService.triggerListingQualityEnforcement(listingId);
+    sendJson(res, result.status, result.data);
   }
 };
 
